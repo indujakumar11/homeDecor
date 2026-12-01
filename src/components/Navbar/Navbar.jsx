@@ -168,9 +168,9 @@ const Navbar = ({ onOpenConsultation }) => {
           {/* Header Action CTA */}
           <div className={styles.navActions}>
             <a 
-              href="tel:+919790838319" 
+              href="tel:+916384369380" 
               className={styles.phoneQuickLink} 
-              aria-label="Call Black Shades at +91 97908 38319"
+              aria-label="Call Black Shades at +91 63843 69380"
               title="Call Us Directly"
             >
               <Phone size={15} className={styles.phoneIcon} />
@@ -260,9 +260,9 @@ const Navbar = ({ onOpenConsultation }) => {
             </button>
 
             <a
-              href="tel:+919790838319"
+              href="tel:+916384369380"
               className={styles.drawerPhone}
-              aria-label="Call Black Shades at +91 97908 38319"
+              aria-label="Call Black Shades at +91 63843 69380"
             >
               <Phone size={16} />
             </a>

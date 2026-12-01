@@ -158,13 +158,13 @@ const Contact = () => {
 
               <div className={styles.contactCardsList}>
                 {/* Phone */}
-                <a href="tel:+919790838319" className={styles.contactItem}>
+                <a href="tel:+916384369380" className={styles.contactItem}>
                   <div className={styles.contactIconCircle}>
                     <Phone size={20} />
                   </div>
                   <div className={styles.contactText}>
                     <span className={styles.contactLabel}>DIRECT PHONE / WHATSAPP</span>
-                    <span className={styles.contactValue}>+91 97908 38319</span>
+                    <span className={styles.contactValue}>+91 63843 69380</span>
                   </div>
                 </a>
 

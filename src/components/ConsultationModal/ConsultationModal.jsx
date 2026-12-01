@@ -355,7 +355,7 @@ const ConsultationModal = ({ isOpen, onClose, defaultService = '', project = '' 
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="+91 97908 38319"
+                  placeholder="+91 63843 69380"
                   className={`${styles.input} ${errors.phone ? styles.inputError : ''}`}
                   maxLength={LIMITS.phone}
                   required
@@ -504,7 +504,7 @@ const ConsultationModal = ({ isOpen, onClose, defaultService = '', project = '' 
                 <span>CONFIRM CONSULTATION</span>
               </button>
 
-              <a href="tel:+919790838319" className={styles.footerNote} aria-label="Or call direct: +91 97908 38319">
+              <a href="tel:+916384369380" className={styles.footerNote} aria-label="Or call direct: +91 63843 69380">
                 <Phone size={13} className={styles.noteIcon} />
                 <span>Or call direct</span>
               </a>

@@ -129,12 +129,12 @@ const Footer = ({ onOpenConsultation }) => {
             
             <div className={styles.footerContactList}>
               <a
-                href="tel:+919790838319"
+                href="tel:+916384369380"
                 className={styles.footerContactItem}
-                aria-label="Call Black Shades at +91 97908 38319"
+                aria-label="Call Black Shades at +91 63843 69380"
               >
                 <Phone size={16} className={styles.fIcon} />
-                <span>+91 97908 38319</span>
+                <span>+91 63843 69380</span>
               </a>
 
               <a href="mailto:blackshadeshomedecors@gmail.com" className={styles.footerContactItem}>
