@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../common/Logo';
-import { Phone, Mail, MapPin, ArrowUp, QrCode } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowUp } from 'lucide-react';
 import { getLenis } from '../../lib/smoothScroll';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import styles from './Footer.module.scss';
@@ -62,7 +62,7 @@ const Footer = ({ onOpenConsultation }) => {
             <div className={styles.socialRow}>
               {/* Instagram */}
               <a 
-                href="https://instagram.com" 
+                href="https://www.instagram.com/black_shades_homedecors/"
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className={styles.socialBtn}
@@ -76,7 +76,7 @@ const Footer = ({ onOpenConsultation }) => {
               </a>
               {/* Facebook */}
               <a 
-                href="https://facebook.com" 
+                href="https://www.facebook.com/profile.php?id=100079780841409"
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className={styles.socialBtn}
@@ -84,19 +84,6 @@ const Footer = ({ onOpenConsultation }) => {
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                </svg>
-              </a>
-              {/* YouTube */}
-              <a 
-                href="https://youtube.com" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className={styles.socialBtn}
-                aria-label="Follow Black Shades on YouTube"
-              >
-                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/>
-                  <polygon points="10 15 15 12 10 9" fill="currentColor"/>
                 </svg>
               </a>
             </div>
@@ -136,7 +123,7 @@ const Footer = ({ onOpenConsultation }) => {
             </ul>
           </div>
 
-          {/* Column 4: Contact & Brochure QR Accent */}
+          {/* Column 4: Contact */}
           <div className={styles.contactCol}>
             <h2 className={styles.colTitle}>CONTACT STUDIO</h2>
             
@@ -158,17 +145,6 @@ const Footer = ({ onOpenConsultation }) => {
               <div className={styles.footerContactItem}>
                 <MapPin size={16} className={styles.fIcon} />
                 <span>Chennai & Surrounding Areas, Tamil Nadu</span>
-              </div>
-            </div>
-
-            {/* Brochure QR Block */}
-            <div className={styles.qrCard}>
-              <div className={styles.qrCodeIconBox}>
-                <QrCode size={38} className={styles.qrSvg} />
-              </div>
-              <div className={styles.qrText}>
-                <span className={styles.qrTitle}>SCAN TO VIEW</span>
-                <span className={styles.qrSub}>DIGITAL PORTFOLIO</span>
               </div>
             </div>
           </div>
