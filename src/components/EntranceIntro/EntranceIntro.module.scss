@@ -13,8 +13,8 @@
 // by that much (see .brand, .heroOverlay).
 .intro {
   position: relative;
-  height: calc(100vh + 188vh);
-  height: calc(100lvh + 188vh);
+  height: calc(100vh + 180vh);
+  height: calc(100lvh + 180vh);
   background: var(--color-black);
 
   &.still {

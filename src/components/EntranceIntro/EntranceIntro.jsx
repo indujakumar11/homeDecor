@@ -8,16 +8,17 @@ import styles from './EntranceIntro.module.scss';
 // Timeline in abstract "beats" (scroll progress units). The section's CSS
 // height turns the total into scroll distance; each value is where a beat
 // ends.
-const END_PATH = 1.3; // 01: walk up the garden path into the doorway
-const END_THRESHOLD = 2.7; // 02: through the doors, across the lobby to the statue
-const END_SETTLE = 3.2; // 03: settle in front of the Buddha
-const END_TURN = 4.5; // turn right, 90 degrees, to face the relief wall
-const TOTAL = 7.2; // 06: walk toward the face, Hero text appears, held, hand off
+const END_PATH = 2.4; // 01 -> 03: up the garden path, through the doors to the statue
+const END_SETTLE = 2.9; // 03: settle in front of the Buddha
+const END_TURN = 4.2; // turn right, 90 degrees, to face the relief wall
+const TOTAL = 6.9; // 05: walk toward the face, Hero text appears, held, hand off
+// Crossing the threshold, where warm light from the lobby blooms.
+const DOORWAY = 1.6;
 
 // The Hero's lines rise in one after another over the relief wall, starting
 // here; each takes HERO_LINE and starts HERO_STAGGER after the previous one.
-// All in by ~6.2, leaving the rest of the track as a readable hold.
-const HERO_FROM = 5.3;
+// All in by ~5.9, leaving the rest of the track as a readable hold.
+const HERO_FROM = 5.0;
 const HERO_STAGGER = 0.1;
 const HERO_LINE = 0.4;
 // The header returns once the text is mostly in, not while it is a ghost.
@@ -49,11 +50,6 @@ function zoomFrame({ cx, cy, w, fade }, u) {
   };
 }
 
-// Where a handoff's next photo sits given the current photo's frame.
-function childFrame(parent, { cx, cy, w }) {
-  return { s: w * parent.s, x: (cx - 0.5) * parent.s + parent.x, y: (cy - 0.5) * parent.s + parent.y };
-}
-
 // Clamp an offset (fraction of layer size) so the scaled layer's edges never
 // come inside the area it has to cover.
 function clampOffset(offset, scale, layerSize, areaSize) {
@@ -62,25 +58,21 @@ function clampOffset(offset, scale, layerSize, areaSize) {
 }
 
 function computeFrame(p, stageW, stageH) {
-  const [path, threshold, buddha, wall] = ENTRANCE_SCENES;
+  const [path, buddha, wall] = ENTRANCE_SCENES;
   const layers = ENTRANCE_SCENES.map(() => ({ s: 1, x: 0, y: 0, o: 0 }));
 
-  // The Buddha photo (layer 2) is on screen from the first frame: masked to
-  // its statue (spot = 0) and laid exactly over the distant statue in the
-  // garden and doorway photos, then opening out (spot -> 1) to fill the frame.
+  // The Buddha photo (layer 1) is on screen from the first frame: masked to
+  // its statue (spot = 0) and laid exactly over the distant statue seen
+  // through the garden photo's front doors, then, as the camera passes
+  // through the doorway, opening out (spot -> 1) to fill the frame.
   if (p < END_PATH) {
     const z = zoomFrame(path.handoff, progress(p, 0, END_PATH));
     layers[0] = z.current;
-    layers[1] = z.next;
-    layers[2] = { ...childFrame(z.next, threshold.handoff), o: 1, spot: 0 };
-  } else if (p < END_THRESHOLD) {
-    const z = zoomFrame(threshold.handoff, progress(p, END_PATH, END_THRESHOLD));
-    layers[1] = z.current;
-    layers[2] = { ...z.next, o: 1, spot: z.next.o };
+    layers[1] = { ...z.next, o: 1, spot: z.next.o };
   } else {
     // Final push toward the statue, then held while the camera turns away.
-    const s = lerp(1, buddha.push.scale, smooth(0, 1, progress(p, END_THRESHOLD, END_SETTLE)));
-    layers[2] = {
+    const s = lerp(1, buddha.push.scale, smooth(0, 1, progress(p, END_PATH, END_SETTLE)));
+    layers[1] = {
       s,
       x: (buddha.push.fx - 0.5) * (1 - s),
       y: (buddha.push.fy - 0.5) * (1 - s),
@@ -100,12 +92,14 @@ function computeFrame(p, stageW, stageH) {
   // the camera moves toward it.
   const s = wall.scale * lerp(1, wall.grow, smooth(0, 1, progress(p, END_SETTLE, TOTAL)));
   const visible = roomW / (s * layerW); // fraction of the photo's width in view
-  const fx = lerp(focus.from, focus.to, smooth(0, 1, progress(p, END_SETTLE, TOTAL - 0.2)));
+  const drift = smooth(0, 1, progress(p, END_SETTLE, TOTAL - 0.2));
+  const fx = lerp(focus.from, focus.to, drift);
+  const fy = lerp(focus.fy, focus.fyTo ?? focus.fy, drift);
   const cx = Math.min(1 - visible / 2, Math.max(visible / 2, fx));
-  layers[3] = {
+  layers[2] = {
     s,
     x: clampOffset((0.5 - cx) * s, s, layerW, roomW),
-    y: clampOffset((0.5 - focus.fy) * s, s, layerH, stageH),
+    y: clampOffset((0.5 - fy) * s, s, layerH, stageH),
     o: 1,
   };
 
@@ -127,7 +121,7 @@ function computeFrame(p, stageW, stageH) {
     brand: 1 - smooth(0, 0.45, p),
     brandShift: -40 * smooth(0, 0.6, p),
     // Warm light spilling out as the camera crosses the threshold.
-    bloom: 0.55 * smooth(0.7, END_PATH, p) * (1 - smooth(END_PATH, END_PATH + 0.7, p)),
+    bloom: 0.55 * smooth(DOORWAY - 0.8, DOORWAY, p) * (1 - smooth(DOORWAY, DOORWAY + 0.8, p)),
     // Hero text over the sculpture: a soft scrim behind it, then each line.
     heroScrim: smooth(HERO_FROM - 0.2, HERO_FROM + 0.5, p),
     heroLines: (count) => Array.from({ length: count }, (_, i) => {
