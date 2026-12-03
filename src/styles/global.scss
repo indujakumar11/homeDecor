@@ -439,15 +439,5 @@ a.btn:focus-visible {
   }
 }
 
-/* Category Carousel Top Wrapper */
-.carousel-top-wrapper {
-  padding-top: var(--header-height);
-  background: var(--color-charcoal);
-  border-bottom: 1px solid rgba(181, 138, 60, 0.2);
-
-  @media (max-width: 768px) {
-    padding-top: var(--header-height-mobile);
-  }
-}
 
 

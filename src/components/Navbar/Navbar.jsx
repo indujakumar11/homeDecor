@@ -104,8 +104,13 @@ const Navbar = ({ onOpenConsultation }) => {
       setIsScrolled(currentY > 40);
 
       // Auto-hide on scroll down, reveal on scroll up. Stay visible near the
-      // top so the header doesn't disappear on a small initial scroll.
-      if (mobileMenuOpen || currentY <= HIDE_THRESHOLD) {
+      // top so the header doesn't disappear on a small initial scroll. On the
+      // homepage "the top" is where the page starts after the EntranceIntro
+      // (which publishes that offset; the header is hidden during it anyway),
+      // and the header stays put through the Hero the visitor arrives on.
+      const introEnd = Number(document.documentElement.dataset.introEnd) || 0;
+      const stayVisibleUntil = introEnd ? introEnd + window.innerHeight : HIDE_THRESHOLD;
+      if (mobileMenuOpen || currentY <= stayVisibleUntil) {
         setIsHidden(false);
       } else if (currentY > lastScrollYRef.current + HIDE_DELTA) {
         setIsHidden(true);

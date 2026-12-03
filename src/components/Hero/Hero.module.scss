@@ -24,41 +24,6 @@
   overflow: hidden;
 }
 
-// Scale animates here (transform-only layer, no filter) so the compositor
-// can cheaply rescale a cached texture instead of re-rastering a filtered
-// image on every scroll tick — see .heroBgImage below.
-.heroBgScale {
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.heroBgImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  filter: brightness(0.65) contrast(1.15);
-}
-
-.heroOverlayGradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(8, 8, 8, 0.85) 0%,
-    rgba(8, 8, 8, 0.45) 35%,
-    rgba(8, 8, 8, 0.6) 70%,
-    rgba(8, 8, 8, 0.98) 100%
-  );
-}
-
-.heroVignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, transparent 30%, rgba(8, 8, 8, 0.85) 90%);
-}
-
 /* Corner Architectural Accents */
 .cornerTopLeft, .cornerTopRight, .cornerBottomLeft, .cornerBottomRight {
   position: absolute;
@@ -115,6 +80,74 @@
   flex-direction: column;
   align-items: center;
   padding: 0 1rem;
+}
+
+// Overlay form: a compact, left-aligned block over the EntranceIntro's
+// relief-wall scene, so the sculpture stays the focus.
+// (.heroContent.overlayContent so it outranks the base .heroContent rule.)
+.heroContent.overlayContent {
+  max-width: 500px;
+  align-items: flex-start;
+  padding: 0;
+  text-align: left;
+
+  .brandBadge {
+    margin-bottom: 0.7rem;
+
+    .badgeLine:first-child {
+      display: none;
+    }
+  }
+
+  .badgeText {
+    font-size: 0.66rem;
+  }
+
+  .companySubheader {
+    font-size: clamp(0.82rem, 1.1vw, 1rem);
+    margin-bottom: 0.6rem;
+  }
+
+  .headline {
+    font-size: clamp(2.2rem, 3.9vw, 3.5rem);
+    line-height: 1.04;
+    margin-bottom: 0.9rem;
+  }
+
+  .subtext {
+    max-width: 430px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.4rem;
+  }
+
+  .ctaGroup {
+    justify-content: flex-start;
+    margin-bottom: 0;
+  }
+
+  .secondaryCta {
+    padding: 0.8rem 1.6rem;
+    font-size: 0.78rem;
+  }
+
+  @include respond-to('md') {
+    max-width: none;
+
+    .headline {
+      font-size: clamp(2rem, 9vw, 2.6rem);
+    }
+
+    .subtext {
+      font-size: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .ctaGroup {
+      width: auto;
+      flex-direction: row;
+    }
+  }
 }
 
 .brandBadge {
@@ -209,41 +242,6 @@
 .secondaryCta {
   padding: 1.05rem 2.2rem;
   font-size: 0.85rem;
-}
-
-.heroMicroPills {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  flex-wrap: wrap;
-  padding: 0.6rem 1.4rem;
-  border-radius: 40px;
-  background: rgba(14, 14, 14, 0.6);
-  border: 1px solid rgba(181, 138, 60, 0.15);
-  backdrop-filter: blur(8px);
-}
-
-.pillItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.goldDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-gold);
-}
-
-.pillDivider {
-  color: rgba(181, 138, 60, 0.35);
 }
 
 .scrollIndicator {

@@ -5,7 +5,7 @@ import WhyChooseUs from '../components/WhyChooseUs/WhyChooseUs';
 const AboutPage = ({ onOpenConsultation }) => {
   return (
     <main id="main-content" tabIndex={-1} className="subpage-layout">
-      <About onOpenConsultation={onOpenConsultation} />
+      <About />
       <WhyChooseUs onOpenConsultation={onOpenConsultation} />
     </main>
   );

@@ -10,6 +10,8 @@ export function useScrollReveal({ selector = null, y = 40, stagger = 0.12, start
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // The ref may be on an element that is conditionally rendered.
+      if (!scope.current) return;
       const targets = selector ? scope.current.querySelectorAll(selector) : scope.current;
       if (!targets || (targets.length === 0 && selector)) return;
 

@@ -19,6 +19,14 @@
     transform: translateY(-100%);
   }
 
+  // Hidden (and out of the tab order) while the homepage's EntranceIntro is
+  // playing; it slides back in once the visitor reaches the homepage.
+  :global(html[data-intro='active']) & {
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 0.45s ease, visibility 0s linear 0.45s;
+  }
+
   &.scrolled {
     background: #0a0a0a;
     backdrop-filter: blur(14px);

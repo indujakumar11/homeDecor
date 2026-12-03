@@ -1,44 +1,219 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-.processSection {
+// Same gold treatment as the rest of the site (e.g. the Hero's "Inspire.").
+.accent {
+  @include gold-text;
+  font-style: normal;
+}
+
+// --- Hero --------------------------------------------------------------------
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(440px, 64vh, 600px);
+  overflow: hidden;
   background: var(--color-black);
-  position: relative;
-}
+  border-bottom: 1px solid rgba(181, 138, 60, 0.45);
 
-.timelineWrapper {
-  position: relative;
-  margin-bottom: 3.5rem;
-}
-
-.connectorLine {
-  position: absolute;
-  top: 38px;
-  left: 3%;
-  right: 3%;
-  height: 2px;
-  background: linear-gradient(90deg, 
-    rgba(181, 138, 60, 0.1) 0%, 
-    var(--color-gold-light) 50%, 
-    rgba(181, 138, 60, 0.1) 100%
-  );
-  z-index: 1;
-
-  @include respond-to('lg') {
-    display: none;
+  @include respond-to('md') {
+    min-height: 0;
   }
 }
 
-.stepsGrid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 1.25rem;
+// Full-width photo (both are wide panoramas, so this shows the most of
+// them), fading into the dark behind the text on the left.
+.heroImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+
+  @include respond-to('md') {
+    object-position: 70% center;
+  }
+}
+
+.heroMural .heroImage {
+  object-position: 60% center;
+}
+
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(8, 8, 8, 0.94) 0%, rgba(8, 8, 8, 0.82) 30%, rgba(8, 8, 8, 0.3) 50%, transparent 64%),
+    linear-gradient(to top, rgba(8, 8, 8, 0.6), transparent 30%);
+
+  @include respond-to('md') {
+    background: linear-gradient(to top, rgba(8, 8, 8, 0.95) 10%, rgba(8, 8, 8, 0.72) 60%, rgba(8, 8, 8, 0.5) 100%);
+  }
+}
+
+.heroInner {
   position: relative;
-  z-index: 2;
+  z-index: 1;
+  width: 100%;
+  padding-top: clamp(2.5rem, 7vh, 4rem);
+  padding-bottom: clamp(3rem, 8vh, 4.5rem);
+
+  @include respond-to('md') {
+    padding-top: 2.25rem;
+    padding-bottom: 2.75rem;
+  }
+}
+
+.heroContent {
+  max-width: 560px;
+}
+
+.switcher {
+  display: inline-flex;
+  margin-bottom: 2.25rem;
+  padding: 3px;
+  border: 1px solid rgba(181, 138, 60, 0.45);
+  border-radius: 999px;
+  background: rgba(8, 8, 8, 0.6);
+}
+
+.switchBtn {
+  @include button-reset;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+
+  &:hover {
+    color: var(--color-gold-light);
+  }
+}
+
+.switchActive {
+  color: #1a140b;
+  background: linear-gradient(110deg, #e9cd8f, #c79a4c);
+
+  &:hover {
+    color: #1a140b;
+  }
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.eyebrowLine {
+  width: clamp(60px, 10vw, 160px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-gold), rgba(181, 138, 60, 0.15));
+}
+
+.heroTitle {
+  margin: 0 0 1.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.6rem); // same as the About page hero
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+}
+
+.titleLine {
+  display: block;
+}
+
+.lead {
+  max-width: 490px;
+  margin: 0 0 2.5rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  font-weight: 300;
+  line-height: 1.9;
+  color: #d1cbc1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.features {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 2rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-text-main);
+
+  &:first-child {
+    padding-left: 0;
+  }
+
+  & + & {
+    border-left: 1px solid rgba(181, 138, 60, 0.4);
+  }
+
+  @include respond-to('sm') {
+    padding: 0.1rem 0.9rem;
+    font-size: 0.64rem;
+  }
+}
+
+.featureIcon {
+  color: var(--color-gold-light);
+}
+
+// --- Journey -----------------------------------------------------------------
+
+.journey {
+  position: relative;
+  padding: clamp(3rem, 7vw, 4.5rem) 0 clamp(3rem, 6vw, 4rem);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(181, 138, 60, 0.08), transparent 60%),
+    var(--color-black);
+}
+
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1.4rem;
+  margin: 0;
+  padding: 1.1rem 0 0;
+  list-style: none;
 
   @include respond-to('xl') {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem 1.5rem;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 2.6rem;
   }
 
   @include respond-to('md') {
@@ -47,38 +222,39 @@
 
   @include respond-to('sm') {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
   }
 }
 
-.stepCard {
+.step {
   position: relative;
-  background: #111111;
-  border: 1px solid rgba(181, 138, 60, 0.2);
-  border-radius: 2px;
-  padding: 1.75rem 1.25rem 1.5rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  cursor: pointer;
-  outline: none;
-  transition: all var(--transition-smooth);
+  border: 1px solid rgba(212, 175, 99, 0.6);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(24, 20, 14, 0.95), rgba(12, 11, 10, 0.98));
+  box-shadow: 0 0 22px -10px rgba(212, 175, 99, 0.45);
+  // The lift uses `translate`, not `transform`: the scroll reveal animates
+  // `transform`, and transitioning it here would fight that animation.
+  transition:
+    translate var(--transition-smooth),
+    border-color var(--transition-smooth),
+    background var(--transition-smooth),
+    box-shadow var(--transition-smooth);
 
-  &:hover, &.activeStep {
-    transform: translateY(-6px);
+  // Hover highlight, as on the previous Process page: lift, gold border and
+  // glow, gold-filled number, gold title.
+  &:hover {
+    translate: 0 -6px;
     border-color: var(--color-gold-light);
-    background: #171512;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(181, 138, 60, 0.2);
+    background: linear-gradient(180deg, #1d1912, #171512);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(181, 138, 60, 0.3);
 
-    .stepNode {
-      background: var(--color-gold);
+    .stepNumber {
       border-color: var(--color-gold-light);
+      background: var(--color-gold);
       box-shadow: 0 0 15px rgba(212, 175, 99, 0.6);
-      .stepNumber {
-        color: #000000;
-        font-weight: 800;
-      }
+      font-weight: 800;
+      color: #000;
     }
 
     .stepTitle {
@@ -87,93 +263,256 @@
   }
 }
 
-.stepNode {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #080808;
-  border: 2px solid var(--color-gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1.25rem;
-  transition: all var(--transition-smooth);
-}
-
+// Gold-ringed number overlapping the card's top edge.
 .stepNumber {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-gold-light);
-  letter-spacing: 0.05em;
-}
-
-.stepContent {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.stepHeader {
-  margin-bottom: 0.75rem;
-}
-
-.stepSubtitle {
-  font-family: var(--font-display);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--color-gold);
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 0.25rem;
-}
-
-.stepTitle {
-  font-family: var(--font-serif);
-  font-size: 0.96rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--color-white);
-  line-height: 1.3;
-  transition: color var(--transition-fast);
-}
-
-.stepDesc {
-  font-size: 0.82rem;
-  line-height: 1.65;
-  color: #9c978c;
-  font-weight: 300;
-}
-
-.processCtaRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 1.75rem;
-  background: rgba(18, 18, 18, 0.6);
-  border: 1px dashed rgba(181, 138, 60, 0.25);
-  border-radius: 2px;
-  flex-wrap: wrap;
-  text-align: center;
-}
-
-.ctaPrompt {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  transform: translate(-50%, -55%);
+  border: 2px solid var(--color-gold-light);
+  border-radius: 50%;
+  background: var(--color-black);
   font-family: var(--font-serif);
   font-size: 1rem;
-  color: var(--color-cream);
-  margin: 0;
+  font-weight: 600;
+  color: var(--color-gold-light);
+  transition: background var(--transition-smooth), box-shadow var(--transition-smooth), color var(--transition-smooth);
 }
 
-@include respond-to('sm') {
-  .processCtaRow {
-    flex-direction: column;
-    gap: 1rem;
+// Card type matches the site's feature cards (e.g. Why Choose Us), scaled
+// for the narrower step cards.
+.stepTitle {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-white);
+  transition: color var(--transition-smooth);
+}
 
-    button {
-      width: 100%;
-    }
+.stepText {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: #a49f94;
+}
+
+// Gold chevron between neighbouring cards, in the gap.
+.stepChevron {
+  position: absolute;
+  top: 58%;
+  right: -1rem;
+  z-index: 2;
+  color: var(--color-gold-light);
+
+  @include respond-to('xl') {
+    display: none;
   }
 }
 
+// Mural & sculpture steps: photo on top, text below.
+.stepsMural {
+  .step {
+    overflow: visible;
+  }
+
+  .stepMedia {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 11px 11px 0 0;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: scale var(--transition-luxury);
+    }
+  }
+
+  .step:hover .stepMedia img {
+    scale: 1.06;
+  }
+
+  .stepTitle {
+    padding: 1.2rem 1rem 0;
+  }
+
+  .stepText {
+    padding: 0 1rem 1.4rem;
+  }
+}
+
+// Interior steps: icon, title and text, centred, on a slanted card.
+.stepsInterior {
+  .step {
+    isolation: isolate; // keeps the ::before card face inside the card
+    align-items: center;
+    padding: 2.5rem 1rem 1.6rem;
+    text-align: center;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+
+    // The slanted card face, drawn behind the (unslanted) content.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border: 1px solid rgba(212, 175, 99, 0.6);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(24, 20, 14, 0.95), rgba(12, 11, 10, 0.98));
+      box-shadow: 0 0 22px -10px rgba(212, 175, 99, 0.45);
+      transform: skewX(-6deg);
+      transition:
+        border-color var(--transition-smooth),
+        background var(--transition-smooth),
+        box-shadow var(--transition-smooth);
+
+      @include respond-to('xl') {
+        transform: none;
+      }
+    }
+
+    // The hover highlight goes on the slanted face.
+    &:hover::before {
+      border-color: var(--color-gold-light);
+      background: linear-gradient(180deg, #1d1912, #171512);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(181, 138, 60, 0.3);
+    }
+  }
+
+  .stepIcon {
+    margin-bottom: 0.8rem;
+    color: var(--color-gold-light);
+  }
+}
+
+// --- Assurance panels (interior) ------------------------------------------
+
+.panelsSection {
+  padding: 0 0 clamp(2.5rem, 5vw, 3.5rem);
+  background: var(--color-black);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(181, 138, 60, 0.35);
+
+  @include respond-to('lg') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 2.5rem 1.8rem;
+
+  & + & {
+    border-left: 1px solid rgba(181, 138, 60, 0.3);
+
+    @include respond-to('lg') {
+      border-left: none;
+      border-top: 1px solid rgba(181, 138, 60, 0.3);
+    }
+  }
+
+  @include respond-to('sm') {
+    grid-template-columns: 1fr;
+    padding: 1.6rem 0;
+  }
+}
+
+.panelImage {
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+  border-radius: 8px;
+
+  @include respond-to('sm') {
+    max-width: 160px;
+  }
+}
+
+.panelTitle {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 1.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.panelTitleGold {
+  color: var(--color-gold-light);
+}
+
+.panelPoints {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--color-text-main);
+  }
+}
+
+.panelCheck {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--color-gold-light);
+}
+
+// --- Call to action ------------------------------------------------------------
+
+.ctaSection {
+  padding: 0 0 clamp(3rem, 6vw, 4.5rem);
+  background: var(--color-black);
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem 2rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(181, 138, 60, 0.2);
+}
+
+// Matches the Why Choose Us banner quote.
+.ctaPrompt {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-white);
+}

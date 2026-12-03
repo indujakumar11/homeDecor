@@ -24,6 +24,9 @@ export const servicesData = [
     description: "Life-size sculptures, busts, statues, art installations and decorative pieces made with weather-resistant fiberglass.",
     details: "Precision-molded and hand-finished FRP (Fiberglass Reinforced Polymer) sculptures. Ideal for grand indoor atriums, landscaped gardens, temple architecture, and commercial landmarks, offering incredible structural strength with lightweight versatility.",
     image: "assets/services/frp-sculptures.webp",
+    // Portrait photo in a landscape frame: keep the crown in view (the
+    // pedestal is cropped instead of the top).
+    imagePosition: "center 22%",
     categorySlug: "sculptures",
     features: [
       "Life-Size Figurines & Deities (Ganesha, Buddha, Devas)",
@@ -41,6 +44,8 @@ export const servicesData = [
     description: "Premium marble powder + resin sculptures with fine detailing and exceptional durability for timeless aesthetics.",
     details: "Cast using bonded micro-fine Italian and Makrana marble stone powder with specialized polymer binders. Delivers the authentic cool touch, substantial weight, and museum-grade definition of hand-carved stone with superior chip resistance.",
     image: "assets/services/marble-sculptures.webp",
+    // Portrait photo in a landscape frame: keep the head in view.
+    imagePosition: "center 8%",
     categorySlug: "sculptures",
     features: [
       "Classical Greek & Roman Busts",

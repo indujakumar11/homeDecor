@@ -1,215 +1,278 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-.aboutSection {
+// Full-height hero below the fixed header (the page's .subpage-layout
+// already offsets it).
+.aboutHero {
   position: relative;
-  background-color: var(--color-black);
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100svh - var(--header-height));
+  display: flex;
   overflow: hidden;
-}
+  background: var(--color-black);
 
-.aboutGrid {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 4.5rem;
-  align-items: center;
-
-  @include respond-to('lg') {
-    grid-template-columns: 1fr;
-    gap: 3.5rem;
+  @include respond-to('md') {
+    min-height: calc(100svh - var(--header-height-mobile));
   }
 }
 
-.imageCol {
-  position: relative;
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
-.imageFrameOuter {
-  position: relative;
-  padding: 1.25rem;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 60%;
-    height: 60%;
-    border-top: 1.5px solid var(--color-gold);
-    border-left: 1.5px solid var(--color-gold);
-    pointer-events: none;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 60%;
-    height: 60%;
-    border-bottom: 1.5px solid var(--color-gold);
-    border-right: 1.5px solid var(--color-gold);
-    pointer-events: none;
-  }
-}
-
-.imageWrapper {
-  position: relative;
-  overflow: hidden;
-  border-radius: 2px;
-  box-shadow: var(--shadow-card);
-  aspect-ratio: 4 / 3.2;
-}
-
-.aboutImage {
+.bgImage {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-luxury);
-
-  &:hover {
-    transform: scale(1.03);
-  }
+  // Keep the sculpted face and the craftsman in view on narrower screens.
+  object-position: 72% center;
 }
 
-.imageOverlay {
+// The photo's left side is already dark; this deepens it behind the text and
+// grounds the cards at the bottom, leaving the sculpture clear on the right.
+.bgShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(8, 8, 8, 0.75) 100%);
-}
+  background:
+    linear-gradient(to right, rgba(8, 8, 8, 0.82) 0%, rgba(8, 8, 8, 0.55) 32%, rgba(8, 8, 8, 0.1) 58%, transparent 75%),
+    linear-gradient(to top, rgba(8, 8, 8, 0.85) 0%, rgba(8, 8, 8, 0.3) 28%, transparent 45%);
 
-.floatingCard {
-  position: absolute;
-  bottom: -1rem;
-  right: 0;
-  width: 78%;
-  background: rgba(18, 18, 18, 0.94);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--color-gold-light);
-  border-radius: 2px;
-  padding: 1.25rem 1.4rem;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
-
-  @include respond-to('sm') {
-    position: relative;
-    width: 100%;
-    right: auto;
-    bottom: auto;
-    margin-top: 1rem;
+  @include respond-to('md') {
+    background: linear-gradient(to top, rgba(8, 8, 8, 0.95) 0%, rgba(8, 8, 8, 0.78) 55%, rgba(8, 8, 8, 0.35) 100%);
   }
 }
 
-.cardHeader {
+.inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(2.5rem, 7vh, 4rem);
+  padding-top: clamp(2.5rem, 7vh, 4.5rem);
+  padding-bottom: clamp(2.5rem, 7vh, 4rem);
+}
+
+// --- Story ------------------------------------------------------------------
+
+.intro {
+  max-width: 700px;
+}
+
+// Type matches the site's eyebrow / Hero styles (global .eyebrow, Hero).
+.eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.4rem;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.eyebrowLine {
+  width: clamp(80px, 16vw, 250px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-gold), rgba(181, 138, 60, 0.15));
+}
+
+.title {
+  margin: 0 0 1.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.6rem); // same as the Process page hero
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+}
+
+// Same gold treatment as the Hero's "Inspire."
+.titleAccent {
+  @include gold-text;
+  font-style: normal;
+}
+
+.lead {
+  max-width: 480px;
+  margin: 0 0 2.5rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  font-weight: 300;
+  line-height: 1.9;
+  color: #d1cbc1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.pillars {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 2rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-text-main);
+
+  &:first-child {
+    padding-left: 0;
+  }
+
+  & + & {
+    border-left: 1px solid rgba(181, 138, 60, 0.35);
+  }
+
+  @include respond-to('sm') {
+    padding: 0.2rem 0.9rem;
+    font-size: 0.64rem;
+  }
+}
+
+.pillarIcon {
+  color: var(--color-gold-light);
+}
+
+// --- Process cards ------------------------------------------------------------
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+
+  @include respond-to('lg') {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+// Fixed columns (photo, icon, text, arrow) so both cards line up
+// identically whatever their text length; both sit in one grid row, so
+// they share a height and their dividers match.
+.card {
+  @include button-reset;
+  position: relative;
+  display: grid;
+  grid-template-columns: 30% 36px 1fr 22px;
+  align-items: center;
+  column-gap: 1.4rem;
+  min-height: 136px;
+  padding-right: 1.5rem;
+  overflow: hidden;
+  text-align: left;
+  color: var(--color-text-main);
+  background: linear-gradient(110deg, rgba(20, 16, 10, 0.92), rgba(10, 9, 8, 0.95));
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--color-gold-light), 0 14px 40px -14px rgba(181, 138, 60, 0.5);
+  cursor: pointer;
+  // The hover lift uses `translate`, not `transform`: the entrance animation
+  // owns `transform`, and a CSS transition on it would fight that animation
+  // and leave the cards stuck partway.
+  transition: translate var(--transition-smooth), box-shadow var(--transition-smooth);
+
+  &:hover {
+    translate: 0 -3px;
+  }
+
+  &:hover .cardArrow {
+    translate: 4px 0;
+  }
+
+  @include respond-to('sm') {
+    grid-template-columns: 96px 1fr 22px;
+    column-gap: 1rem;
+    min-height: 96px;
+    padding-right: 1rem;
+  }
+}
+
+// Photo panel with a slanted right edge.
+.cardMedia {
+  align-self: stretch;
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .cardIcon {
+  display: flex;
+  justify-content: center;
   color: var(--color-gold-light);
+
+  svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  @include respond-to('sm') {
+    display: none;
+  }
 }
 
-.cardEyebrow {
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--color-gold-light);
-}
-
-.cardText {
-  font-family: var(--font-serif);
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--color-white);
-  line-height: 1.4;
-  margin-bottom: 0.45rem;
-}
-
-.cardLocation {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  color: var(--color-cream);
-  opacity: 0.8;
-  letter-spacing: 0.08em;
-}
-
-.contentCol {
+// Stretches to the card's height (less a margin) so the divider is the same
+// length on both cards; the text is centred within it.
+.cardBody {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 1.25rem 0;
+  padding-left: 1.4rem;
+  border-left: 1px solid rgba(212, 175, 99, 0.35);
+
+  @include respond-to('sm') {
+    margin: 0.8rem 0;
+    padding-left: 0;
+    border-left: none;
+  }
 }
 
-.mainTitle {
-  font-size: clamp(2rem, 3.5vw, 2.75rem);
-  line-height: 1.2;
-  margin-bottom: 1.5rem;
-}
-
-.leadParagraph {
-  font-size: 1.08rem;
-  line-height: 1.75;
-  color: var(--color-cream);
-  margin-bottom: 1rem;
-  font-weight: 400;
-}
-
-.bodyParagraph {
-  font-size: 0.95rem;
-  line-height: 1.8;
-  color: var(--color-text-muted);
-  margin-bottom: 2rem;
-}
-
-.sectorsWrapper {
-  margin-bottom: 2.25rem;
-  padding: 1.25rem;
-  background: rgba(18, 18, 18, 0.5);
-  border: 1px solid rgba(181, 138, 60, 0.15);
-  border-radius: 2px;
-}
-
-.sectorsHeading {
+// Card type matches the site's feature cards (e.g. Why Choose Us).
+.cardTitle {
   font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-size: clamp(0.8rem, 0.95vw, 0.92rem);
   font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--color-gold-light);
-  margin-bottom: 1rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.sectorsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem 1rem;
+.cardText {
+  font-size: 0.8rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--color-text-muted);
 
   @include respond-to('sm') {
-    grid-template-columns: 1fr;
+    display: none;
   }
 }
 
-.sectorPill {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.84rem;
-  color: var(--color-cream);
-  font-weight: 400;
-
-  .sectorIcon {
-    color: var(--color-gold);
-    flex-shrink: 0;
-  }
-}
-
-.actionRow {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-
-  @include respond-to('sm') {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.cardArrow {
+  flex-shrink: 0;
+  color: var(--color-gold-light);
+  transition: translate var(--transition-fast);
 }

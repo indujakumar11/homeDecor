@@ -44,6 +44,19 @@ local-data.sql
 Black-Shade Images
 categorized
 
+# Entrance-intro originals (~45 MB PNG each) — source-only input for
+# scripts/generate-entrance-images.mjs; the WebP outputs in
+# public/assets/entrance/ are what gets committed
+assets-src/entrance/
+
+# About-page workshop photo original (~47 MB PNG) — source for
+# scripts/generate-about-images.mjs; outputs live in public/assets/about/
+assets-src/about/
+
+# Process-page design mockups (source for scripts/generate-process-images.mjs;
+# outputs live in public/assets/process/)
+assets-src/process/
+
 # Backfill script runtime reports (scripts/backfill-gallery-images.js) —
 # generated per-run output, never required by the app, never commit
 scripts/*.report.*.json

@@ -33,7 +33,7 @@ const Showcase = ({ onOpenConsultation }) => {
   }, { scope: sectionRef });
 
   return (
-    <section ref={sectionRef} className={styles.showcaseSection}>
+    <section id="showcase" ref={sectionRef} className={styles.showcaseSection}>
       <div className={styles.showcaseBg}>
         <div ref={bgImgRef} className={styles.bgImgScale}>
           <img

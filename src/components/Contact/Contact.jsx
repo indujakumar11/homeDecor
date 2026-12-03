@@ -169,13 +169,13 @@ const Contact = () => {
                 </a>
 
                 {/* Email */}
-                <a href="mailto:blackshadeshomedecors@gmail.com" className={styles.contactItem}>
+                <a href="mailto:blackshadeshomedecor@gmail.com" className={styles.contactItem}>
                   <div className={styles.contactIconCircle}>
                     <Mail size={20} />
                   </div>
                   <div className={styles.contactText}>
                     <span className={styles.contactLabel}>OFFICIAL EMAIL</span>
-                    <span className={styles.contactValue}>blackshadeshomedecors@gmail.com</span>
+                    <span className={styles.contactValue}>blackshadeshomedecor@gmail.com</span>
                   </div>
                 </a>
 

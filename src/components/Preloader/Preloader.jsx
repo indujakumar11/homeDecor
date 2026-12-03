@@ -1,21 +1,27 @@
 import React, { useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import { gsap, getLenis, prefersReducedMotion } from '../../lib/smoothScroll';
 import { shouldShowPreloader, markPreloaderComplete } from '../../lib/preloaderSignal';
 import { lockScroll, unlockScroll as unlockScrollShared } from '../../lib/scrollLock';
+import { ENTRANCE_FIRST } from '../../data/entranceScenes';
 import styles from './Preloader.module.scss';
 
 const LOGO_SRC = 'assets/logo/black-shades-logo-full.webp';
 
-const HERO_IMAGE_SRC = 'assets/hero/hero-bg.webp';
-const MAX_EXTRA_WAIT = 500; // ms — hard cap on top of the intro if the hero image is slow/broken
+const MAX_EXTRA_WAIT = 500; // ms — hard cap on top of the intro if the first image is slow/broken
 
-function preloadImage(src) {
+// Same srcset/sizes as the EntranceIntro's first layer, so the browser picks
+// (and caches) the exact file the intro will render. Other routes open on
+// their own content, so there's nothing to wait for there.
+function preloadFirstFrame(isHome) {
+  if (!isHome) return Promise.resolve();
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = resolve;
     img.onerror = resolve;
-    img.src = src;
+    img.sizes = ENTRANCE_FIRST.sizes;
+    img.srcset = ENTRANCE_FIRST.srcSet;
   });
 }
 
@@ -29,6 +35,9 @@ function waitMs(ms) {
 const Preloader = () => {
   const [shouldRender] = useState(() => shouldShowPreloader());
   const [finished, setFinished] = useState(false);
+  // Landing route at mount; later navigation doesn't affect the preload.
+  const { pathname } = useLocation();
+  const [isHome] = useState(() => pathname === '/');
   const overlayRef = useRef(null);
   const logoWrapRef = useRef(null);
   const percentRef = useRef(null);
@@ -83,7 +92,7 @@ const Preloader = () => {
     const counter = { value: 0 };
     const introTl = gsap.timeline({
       onComplete: () => {
-        Promise.race([preloadImage(HERO_IMAGE_SRC), waitMs(MAX_EXTRA_WAIT)]).then(startReveal);
+        Promise.race([preloadFirstFrame(isHome), waitMs(MAX_EXTRA_WAIT)]).then(startReveal);
       },
     });
 

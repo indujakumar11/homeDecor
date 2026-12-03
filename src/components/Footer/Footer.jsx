@@ -137,9 +137,9 @@ const Footer = ({ onOpenConsultation }) => {
                 <span>+91 63843 69380</span>
               </a>
 
-              <a href="mailto:blackshadeshomedecors@gmail.com" className={styles.footerContactItem}>
+              <a href="mailto:blackshadeshomedecor@gmail.com" className={styles.footerContactItem}>
                 <Mail size={16} className={styles.fIcon} />
-                <span>blackshadeshomedecors@gmail.com</span>
+                <span>blackshadeshomedecor@gmail.com</span>
               </a>
 
               <div className={styles.footerContactItem}>

@@ -312,6 +312,7 @@ const Services = ({ onOpenConsultation }) => {
                   src={service.image}
                   alt={service.title}
                   className={styles.cardImage}
+                  style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined}
                   loading="lazy"
                   decoding="async"
                 />
@@ -382,6 +383,14 @@ const Services = ({ onOpenConsultation }) => {
                   src={carouselImages[carouselIndex] || selectedService.image}
                   alt={selectedService.title}
                   className={`${styles.modalImg} ${slideDirection === 1 ? styles.slideNext : styles.slidePrev}`}
+                  // The service's own photo keeps its focus point; gallery
+                  // photos use the default centring.
+                  style={
+                    selectedService.imagePosition
+                      && (carouselImages[carouselIndex] || selectedService.image) === selectedService.image
+                      ? { objectPosition: selectedService.imagePosition }
+                      : undefined
+                  }
                   decoding="async"
                   onError={() => handleSlideError(carouselIndex)}
                 />

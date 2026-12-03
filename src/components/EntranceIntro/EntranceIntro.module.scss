@@ -1,0 +1,339 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Tall scroll track; the sticky stage inside stays on screen while the
+// visitor scrolls through it. Extra height = scroll distance of the intro.
+.intro {
+  position: relative;
+  height: calc(100vh + 650vh);
+  height: calc(100svh + 650vh);
+  background: var(--color-black);
+
+  @include respond-to('md') {
+    height: calc(100vh + 465vh);
+    height: calc(100svh + 465vh);
+  }
+
+  &.still {
+    height: 100vh;
+    height: 100svh;
+  }
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--color-black);
+  container-type: size;
+}
+
+// A two-wall room seen from inside. Each wall is --room wide (the stage
+// width, but never narrower than 90% of its height, so portrait phones don't
+// turn inside a closet). The camera sits half a wall-width in front of the
+// front wall (perspective), so the front wall renders at natural size and the
+// right wall, standing at 90 degrees from the front wall's right edge, stays
+// out of sight until the camera turns. .room rotates about the camera's own
+// position (transform-origin z); .view scales the result to cover the corner
+// as it recedes mid-turn.
+.view {
+  --room: max(100cqw, 90cqh);
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--room) / 2);
+  perspective-origin: 50% 50%;
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50% calc(var(--room) / 2);
+}
+
+// Both walls are clipped to exactly the room's width, so they meet cleanly at
+// the corner; otherwise a photo's overhang would swing toward the camera
+// mid-turn and appear hugely magnified. They are 1.8x the stage's height
+// (centred, so the extra is off-screen until the turn): mid-turn the far
+// corner recedes to as little as 1/1.41 of its height, and the extra, filled
+// by .fill, covers what would otherwise be gaps above and below it.
+.camera,
+.wall {
+  position: absolute;
+  top: -40%;
+  left: calc(50% - var(--room) / 2);
+  width: var(--room);
+  height: 180%;
+  overflow: hidden;
+}
+
+.camera {
+  // 60% down the stage, in this taller box.
+  transform-origin: 50% 55.6%;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(26px) brightness(0.72);
+  transform: scale(1.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+.wall {
+  backface-visibility: hidden;
+  transform: translate3d(calc(var(--room) / 2), 0, calc(var(--room) / 2)) rotateY(-90deg);
+}
+
+// Each wall darkens toward the shared corner as it angles away from the
+// camera: the depth cue that makes the turn read as a real room.
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.camera .shade {
+  background: linear-gradient(to left, rgba(8, 8, 8, 0.7) 0%, rgba(8, 8, 8, 0.25) 35%, transparent 75%);
+}
+
+.wall .shade {
+  background: linear-gradient(to right, rgba(8, 8, 8, 0.7) 0%, rgba(8, 8, 8, 0.25) 35%, transparent 75%);
+}
+
+// Each photo is sized to its own aspect ratio and covers the stage, so layer
+// percentages map 1:1 to image coordinates (no object-fit crop math). The
+// <img> is the transformed element itself so the browser scales the decoded
+// bitmap on the GPU rather than an upscaled raster.
+.layer {
+  --lw: max(100cqw, calc(100cqh * var(--ratio)));
+  position: absolute;
+  left: calc(50% - var(--lw) / 2);
+  top: calc(50% - var(--lw) / var(--ratio) / 2);
+  display: block;
+  width: var(--lw);
+  height: calc(var(--lw) / var(--ratio));
+  max-width: none;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+
+  // Later photos fade in over the previous one; --feather (set per frame)
+  // softens their edges during the overlap.
+  & + & {
+    --feather: 14%;
+    opacity: 0;
+    visibility: hidden;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+    mask-composite: intersect;
+  }
+}
+
+// The Buddha photo: an extra elliptical mask around the statue and its
+// panel (statue spans x 40-60%, y 19-62% of the photo). --spot (0-1, set
+// per frame) opens it from just the statue out to the whole photo.
+.layer.statue {
+  --spot: 0;
+  $spot-mask: radial-gradient(
+    ellipse calc(22% + var(--spot) * 160%) calc(38% + var(--spot) * 160%) at 50% 40%,
+    #000 55%,
+    transparent 100%
+  );
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    $spot-mask;
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    $spot-mask;
+  mask-composite: intersect, intersect;
+}
+
+.bloom {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 60% at 50% 52%, rgba(255, 196, 120, 0.42) 0%, rgba(255, 170, 90, 0.12) 45%, transparent 72%);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(8, 8, 8, 0.5) 100%);
+}
+
+// Darkens the left side of the relief-wall scene behind the Hero text (the
+// sculpture's face stays clear on the right); a fuller dim on phones, where
+// the text spans the screen.
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(8, 8, 8, 0.88) 0%,
+    rgba(8, 8, 8, 0.72) 30%,
+    rgba(8, 8, 8, 0.3) 55%,
+    transparent 72%
+  );
+
+  @include respond-to('md') {
+    background: linear-gradient(to top, rgba(8, 8, 8, 0.9) 0%, rgba(8, 8, 8, 0.7) 55%, rgba(8, 8, 8, 0.45) 100%);
+  }
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-top: var(--header-height);
+  pointer-events: none;
+
+  @include respond-to('md') {
+    align-items: flex-end;
+    padding-top: var(--header-height-mobile);
+    padding-bottom: 3rem;
+  }
+}
+
+.heroInner {
+  width: 100%;
+
+  // Each line starts hidden; the intro reveals them on scroll.
+  > * > * {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// Matches the page background below the intro.
+.melt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 65%, var(--color-black) 100%);
+}
+
+// Branding sits in the lower third over a soft scrim so the photo stays the
+// focus; it fades out as soon as the visitor starts moving.
+.brand {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.25rem;
+  padding: 8rem 1rem 2.5rem;
+  text-align: center;
+  background: linear-gradient(to top, rgba(8, 8, 8, 0.78) 0%, rgba(8, 8, 8, 0.4) 55%, transparent 100%);
+
+  @include respond-to('md') {
+    gap: 1.75rem;
+    padding: 6rem 1rem 2rem;
+  }
+}
+
+.brandName {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.brandMain {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-cream);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+
+.brandRule {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-light), transparent);
+}
+
+.brandSub {
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.55em;
+  // Optical centring: trailing letter-spacing otherwise pushes the text left.
+  margin-right: -0.55em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.scrollCue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.5rem 1rem;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--color-text-main);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity var(--transition-fast);
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.cueTrack {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: rgba(240, 236, 225, 0.22);
+}
+
+.cueDot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--color-gold-bright);
+  animation: cue-travel 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes cue-travel {
+  0% { transform: translateY(-14px); }
+  100% { transform: translateY(44px); }
+}
