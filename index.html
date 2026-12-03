@@ -42,17 +42,20 @@
     <meta name="description" content="Black Shades Home Decors creates premium interiors, custom murals, sculptures, architectural décor, signage and turnkey solutions across Chennai and surrounding areas." />
     <meta name="keywords" content="Black Shades Home Decors, luxury interior design Chennai, custom relief murals, FRP fiberglass sculptures, marble stone powder statues, 3D parametric walls, turnkey interior execution, architectural decor Chennai" />
     <meta name="author" content="Black Shades Home Decors" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <!-- __SITE_URL__ is the site's public address, filled in at build time
+         (see vite.config.js). -->
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Open Graph / Facebook -->
-    <!-- og:url and the og:image / twitter:image URLs need the confirmed public
-         domain (absolute URLs for social previews); not changed until it's
-         confirmed. Vite prefixes the image paths with the build base. -->
+    <!-- Open Graph / Facebook (absolute URLs, as link previews require) -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content="Black Shades Home Decors" />
-    <meta property="og:url" content="https://blackshadeshomedecors.com/" />
+    <meta property="og:url" content="__SITE_URL__/" />
     <meta property="og:title" content="Black Shades Home Decors | Spaces That Inspire" />
     <meta property="og:description" content="We design, sculpt and create distinctive spaces through premium décor, custom craftsmanship and complete interior solutions." />
-    <meta property="og:image" content="/assets/hero/hero-bg.webp" />
+    <meta property="og:image" content="__SITE_URL__/assets/hero/hero-bg.webp" />
     <meta property="og:image:type" content="image/webp" />
     <meta property="og:image:width" content="1376" />
     <meta property="og:image:height" content="768" />
@@ -62,8 +65,52 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Black Shades Home Decors | Spaces That Inspire" />
     <meta name="twitter:description" content="We design, sculpt and create distinctive spaces through premium décor, custom craftsmanship and complete interior solutions." />
-    <meta name="twitter:image" content="/assets/hero/hero-bg.webp" />
+    <meta name="twitter:image" content="__SITE_URL__/assets/hero/hero-bg.webp" />
     <meta name="twitter:image:alt" content="Dark luxury living room with a backlit geometric relief feature wall, a bronze sculpture and floor-to-ceiling windows" />
+
+    <!-- Business details for search engines (Google's local results and
+         knowledge panel). Only facts the site itself states: no street
+         address, opening hours or ratings. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "@id": "__SITE_URL__/#business",
+        "name": "Black Shades Home Decors",
+        "slogan": "We design your dreams as memories",
+        "description": "Premium interiors, custom murals and relief walls, FRP and marble stone powder sculptures, 3D parametric designs, signage and turnkey interior execution across Chennai and surrounding areas.",
+        "url": "__SITE_URL__/",
+        "logo": "__SITE_URL__/assets/logo/black-shades-logo-full.webp",
+        "image": "__SITE_URL__/assets/hero/hero-bg.webp",
+        "telephone": "+91-63843-69380",
+        "email": "blackshadeshomedecor@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Chennai",
+          "addressRegion": "Tamil Nadu",
+          "addressCountry": "IN"
+        },
+        "areaServed": [
+          { "@type": "City", "name": "Chennai" },
+          { "@type": "State", "name": "Tamil Nadu" }
+        ],
+        "sameAs": [
+          "https://www.instagram.com/black_shades_homedecors/",
+          "https://www.facebook.com/profile.php?id=100079780841409"
+        ],
+        "knowsAbout": [
+          "Custom murals and relief walls",
+          "FRP and fiberglass sculptures",
+          "Marble stone powder sculptures",
+          "3D parametric and bespoke designs",
+          "Interior décor and execution",
+          "Signage and pylon boards",
+          "Commercial and corporate interiors",
+          "Warehouse and supermarket solutions",
+          "Turnkey interior projects"
+        ]
+      }
+    </script>
 
     <!-- Google Fonts Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

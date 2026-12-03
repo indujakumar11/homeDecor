@@ -12,7 +12,7 @@
 # - connect-src / img-src: Supabase (data + auth) and the image/upload Worker.
 # - img-src data: (CSS, MFA QR code) and blob: (admin upload preview).
 /*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-aZf99YEHWdvDKLKuPPgC9+OsH22wOZQ3lrmSyNg4dOM=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://homedecor-worker-production.homedecor-blackshade.workers.dev; connect-src 'self' https://kmuomlwrolehqxqvacwq.supabase.co https://homedecor-worker-production.homedecor-blackshade.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-EIq8xPoNiAlKWWdegwIH3B57WPN+RhcIS/kRHnPLcjA=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://homedecor-worker-production.homedecor-blackshade.workers.dev; connect-src 'self' https://kmuomlwrolehqxqvacwq.supabase.co https://homedecor-worker-production.homedecor-blackshade.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
