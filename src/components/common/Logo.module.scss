@@ -18,6 +18,12 @@
     // layout (flex space-between keeps the nav/actions group in place).
     transform: translateX(3rem);
 
+    // No nav links beside it once the desktop menu collapses (≤1024px, see
+    // Navbar's .desktopNav), so keep the logo flush left there.
+    @media (max-width: 1024px) {
+      transform: none;
+    }
+
     .logoImage {
       width: auto;
       height: 64px;

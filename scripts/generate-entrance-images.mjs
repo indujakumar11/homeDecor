@@ -26,10 +26,15 @@ const OUT_DIR = 'public/assets/entrance';
 // 1280 for phones, 1920 for typical laptops, 2560 for large/retina desktops.
 // The intro scales images up to ~1.6x mid-transition, so 2560 keeps them
 // sharp on a 1920px-wide screen at peak zoom.
-const WIDTHS = [1280, 1920, 2560];
+// 3840 for portrait phones: a 16:9 photo covering a tall screen renders
+// ~4x the screen's width, so on 3x displays smaller files look soft.
+// The panorama renders wider still (and grows), so it also gets 5120.
+const WIDTHS = [1280, 1920, 2560, 3840];
+const PANORAMA_WIDTHS = [...WIDTHS, 5120];
 const QUALITY = 84;
 
 const FILES = ['entrance-01.png', 'entrance-02.png', 'entrance-03.png', 'entrance-06.png'];
+const PANORAMA = 'entrance-06.png';
 
 async function main() {
   const absSrc = path.join(ROOT, SRC_DIR);
@@ -47,7 +52,7 @@ async function main() {
     const base = file.slice(0, -path.extname(file).length);
     const srcMeta = await sharp(srcPath).metadata();
 
-    for (const width of WIDTHS) {
+    for (const width of file === PANORAMA ? PANORAMA_WIDTHS : WIDTHS) {
       const outName = `${base}-${width}.webp`;
       const outPath = path.join(absOut, outName);
 

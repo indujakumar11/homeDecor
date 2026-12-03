@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap, ScrollTrigger, getLenis, prefersReducedMotion } from '../../lib/smoothScroll';
 import { ENTRANCE_SCENES } from '../../data/entranceScenes';
@@ -16,9 +16,15 @@ const TOTAL = 7.2; // 06: walk toward the face, Hero text appears, held, hand of
 
 // The Hero's lines rise in one after another over the relief wall, starting
 // here; each takes HERO_LINE and starts HERO_STAGGER after the previous one.
-const HERO_FROM = 5.55;
-const HERO_STAGGER = 0.13;
-const HERO_LINE = 0.45;
+// All in by ~6.2, leaving the rest of the track as a readable hold.
+const HERO_FROM = 5.3;
+const HERO_STAGGER = 0.1;
+const HERO_LINE = 0.4;
+// The header returns once the text is mostly in, not while it is a ghost.
+const HEADER_FROM = HERO_FROM + 0.45;
+// Landing snap (see below): from this share of the track, a scroll that
+// stops short of the Hero frame eases onto it.
+const LANDING_FROM = 0.68;
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const progress = (p, a, b) => clamp01((p - a) / (b - a));
@@ -199,6 +205,20 @@ const EntranceStage = ({ mode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The stage's size in px for the SCSS (--sw/--sh), in place of container
+  // query units, which older phone browsers lack.
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const sync = () => {
+      stage.style.setProperty('--sw', `${stage.clientWidth}px`);
+      stage.style.setProperty('--sh', `${stage.clientHeight}px`);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
   useGSAP(() => {
     if (!cinematic) return;
 
@@ -240,6 +260,8 @@ const EntranceStage = ({ mode }) => {
     };
 
     render();
+    const resizeObserver = new ResizeObserver(render);
+    resizeObserver.observe(stage);
 
     const tween = gsap.to(proxy, {
       p: TOTAL,
@@ -248,14 +270,54 @@ const EntranceStage = ({ mode }) => {
       scrollTrigger: {
         trigger: sectionRef.current,
         start: 'top top',
-        end: 'bottom bottom',
+        // Where the sticky stage releases. Not 'bottom bottom': on phones the
+        // stage (full-screen height) is taller than the window while the
+        // browser's toolbars show.
+        end: () => `+=${sectionRef.current.offsetHeight - stage.offsetHeight}`,
         scrub: 0.5,
         onRefresh: render,
       },
     });
     triggerRef.current = tween.scrollTrigger;
 
+    // Landing snap. With a short track, scroll momentum tends to stop
+    // in-between: just short of the Hero frame (text not fully in), or with
+    // the frame half scrolled away. When scrolling stops there, ease onto the
+    // nearest clean position: the full Hero frame, or the homepage content
+    // right after it. Only snaps forward into the Hero when the visitor was
+    // scrolling down, so scrolling back up through the intro isn't fought.
+    let lastY = window.scrollY;
+    let direction = 1;
+    const trackDirection = () => {
+      const y = window.scrollY;
+      if (y !== lastY) direction = y > lastY ? 1 : -1;
+      lastY = y;
+    };
+    const land = () => {
+      const st = tween.scrollTrigger;
+      if (!st) return;
+      const y = window.scrollY;
+      const vh = stage.offsetHeight;
+      const heroFrame = st.end;
+      const pageStart = st.end + vh; // frame fully scrolled away
+      let target = null;
+      if (y > st.start + (st.end - st.start) * LANDING_FROM && y < heroFrame - 2) {
+        if (direction > 0) target = heroFrame;
+      } else if (y > heroFrame + 2 && y < pageStart - 2) {
+        target = y - heroFrame < vh / 2 ? heroFrame : pageStart;
+      }
+      if (target === null) return;
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(target, { duration: 0.7 });
+      else window.scrollTo({ top: target, behavior: 'smooth' });
+    };
+    window.addEventListener('scroll', trackDirection, { passive: true });
+    ScrollTrigger.addEventListener('scrollEnd', land);
+
     return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('scroll', trackDirection);
+      ScrollTrigger.removeEventListener('scrollEnd', land);
       triggerRef.current = null;
     };
   }, { scope: sectionRef, dependencies: [cinematic] });
@@ -267,13 +329,14 @@ const EntranceStage = ({ mode }) => {
   useGSAP(() => {
     const root = document.documentElement;
     const section = sectionRef.current;
+    const stage = stageRef.current;
     const setActive = (on) => {
       if (on) root.dataset.intro = 'active';
       else delete root.dataset.intro;
     };
     const publishEnd = () => {
       const end = cinematic
-        ? section.offsetTop + section.offsetHeight - window.innerHeight
+        ? section.offsetTop + section.offsetHeight - stage.offsetHeight
         : section.offsetTop + section.offsetHeight;
       root.dataset.introEnd = String(Math.round(end));
     };
@@ -281,7 +344,7 @@ const EntranceStage = ({ mode }) => {
       trigger: section,
       start: 'top top',
       end: cinematic
-        ? () => `+=${(section.offsetHeight - window.innerHeight) * (HERO_FROM / TOTAL)}`
+        ? () => `+=${(section.offsetHeight - stage.offsetHeight) * (HEADER_FROM / TOTAL)}`
         : 'bottom top',
       onToggle: (self) => setActive(self.isActive),
       onRefresh: publishEnd,
@@ -303,7 +366,7 @@ const EntranceStage = ({ mode }) => {
     const lenis = getLenis();
     if (lenis) {
       lenis.scrollTo(target, {
-        duration: cinematic ? 7 : 1.2,
+        duration: cinematic ? 3 : 1.2,
         easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
       });
     } else {

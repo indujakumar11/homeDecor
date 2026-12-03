@@ -12,19 +12,20 @@
 // move rather than a cut. `fade` is the part of the zoom (0-1) over which the
 // next shot fades in.
 
-const WIDTHS = [1280, 1920, 2560];
+const WIDTHS = [1280, 1920, 2560, 3840];
+const PANORAMA_WIDTHS = [...WIDTHS, 5120];
 const RATIO_16_9 = 2560 / 1441; // generated files' actual aspect ratio
 const RATIO_PANORAMA = 2560 / 1089;
 
-const srcSetFor = (name) =>
-  WIDTHS.map((w) => `assets/entrance/${name}-${w}.webp ${w}w`).join(', ');
+const srcSetFor = (name, widths = WIDTHS) =>
+  widths.map((w) => `assets/entrance/${name}-${w}.webp ${w}w`).join(', ');
 
-// Layers are sized to cover the stage, so on narrow screens an image renders
-// wider than the viewport. Phones are capped at 160vw for the 16:9 shots
-// (selects the 1920 file on 3x screens, 1280 on 2x) — sharp enough without
-// sending desktop files. The panorama is uncapped: phones see a narrow slice
-// of it, so they get the 2560 file rather than a ~3x-stretched 1280.
-const SIZES_16_9 = '(max-width: 767px) 160vw, (max-aspect-ratio: 16/9) 178vh, 100vw';
+// Layers are sized to cover the stage, so on tall screens an image renders
+// at the stage's height times its ratio, far wider than the viewport: on a
+// portrait phone only a ~quarter-wide slice of each photo is on screen.
+// `sizes` reports that true rendered width, so 3x phones get the 3840 file
+// (5120 for the panorama) and the slice they see stays sharp.
+const SIZES_16_9 = '(max-aspect-ratio: 16/9) 178vh, 100vw';
 const SIZES_PANORAMA = '(max-aspect-ratio: 47/20) 235vh, 100vw';
 
 export const ENTRANCE_SCENES = [
@@ -60,7 +61,7 @@ export const ENTRANCE_SCENES = [
   },
   {
     id: 'relief-wall',
-    srcSet: srcSetFor('entrance-06'),
+    srcSet: srcSetFor('entrance-06', PANORAMA_WIDTHS),
     sizes: SIZES_PANORAMA,
     ratio: RATIO_PANORAMA,
     // Mounted as the room's right-hand wall at the photo's natural framing,

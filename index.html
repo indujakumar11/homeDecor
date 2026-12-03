@@ -26,8 +26,9 @@
         link.setAttribute('imagesrcset',
           'assets/entrance/entrance-01-1280.webp 1280w, ' +
           'assets/entrance/entrance-01-1920.webp 1920w, ' +
-          'assets/entrance/entrance-01-2560.webp 2560w');
-        link.setAttribute('imagesizes', '(max-width: 767px) 160vw, (max-aspect-ratio: 16/9) 178vh, 100vw');
+          'assets/entrance/entrance-01-2560.webp 2560w, ' +
+          'assets/entrance/entrance-01-3840.webp 3840w');
+        link.setAttribute('imagesizes', '(max-aspect-ratio: 16/9) 178vh, 100vw');
         link.setAttribute('fetchpriority', 'high');
         document.head.appendChild(link);
       })();

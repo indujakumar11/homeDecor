@@ -2,32 +2,44 @@
 @use '../../styles/mixins' as *;
 
 // Tall scroll track; the sticky stage inside stays on screen while the
-// visitor scrolls through it. Extra height = scroll distance of the intro.
+// visitor scrolls through it. Extra height = scroll distance of the intro:
+// ~2 screen-heights, i.e. about 2-3 scrolls/swipes to reach the homepage.
+//
+// The stage is the *largest* viewport height (lvh: the screen with the
+// browser's toolbars collapsed), not the smallest, so when a phone's address
+// bar hides mid-scroll the photo still reaches the bottom of the screen
+// instead of leaving a black strip. While the toolbars show, the stage's
+// bottom --toolbar pixels sit behind them, so text near the bottom is lifted
+// by that much (see .brand, .heroOverlay).
 .intro {
   position: relative;
-  height: calc(100vh + 650vh);
-  height: calc(100svh + 650vh);
+  height: calc(100vh + 200vh);
+  height: calc(100lvh + 200vh);
   background: var(--color-black);
-
-  @include respond-to('md') {
-    height: calc(100vh + 465vh);
-    height: calc(100svh + 465vh);
-  }
 
   &.still {
     height: 100vh;
-    height: 100svh;
+    height: 100lvh;
   }
 }
 
 .stage {
+  // Stage size in px, kept current by EntranceIntro (ResizeObserver); these
+  // are the pre-script fallbacks. Used instead of container query units,
+  // which older iPhones (iOS 15) and Android browsers don't support.
+  --sw: 100vw;
+  --sh: 100vh;
+  --toolbar: 0px;
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
   background: var(--color-black);
-  container-type: size;
+
+  @supports (height: 1lvh) {
+    --toolbar: calc(100lvh - 100svh);
+  }
 }
 
 // A two-wall room seen from inside. Each wall is --room wide (the stage
@@ -39,7 +51,7 @@
 // position (transform-origin z); .view scales the result to cover the corner
 // as it recedes mid-turn.
 .view {
-  --room: max(100cqw, 90cqh);
+  --room: max(var(--sw), calc(0.9 * var(--sh)));
   position: absolute;
   inset: 0;
   perspective: calc(var(--room) / 2);
@@ -115,7 +127,7 @@
 // <img> is the transformed element itself so the browser scales the decoded
 // bitmap on the GPU rather than an upscaled raster.
 .layer {
-  --lw: max(100cqw, calc(100cqh * var(--ratio)));
+  --lw: max(var(--sw), calc(var(--sh) * var(--ratio)));
   position: absolute;
   left: calc(50% - var(--lw) / 2);
   top: calc(50% - var(--lw) / var(--ratio) / 2);
@@ -214,7 +226,7 @@
   @include respond-to('md') {
     align-items: flex-end;
     padding-top: var(--header-height-mobile);
-    padding-bottom: 3rem;
+    padding-bottom: calc(3rem + var(--toolbar));
   }
 }
 
@@ -246,13 +258,13 @@
   flex-direction: column;
   align-items: center;
   gap: 2.25rem;
-  padding: 8rem 1rem 2.5rem;
+  padding: 8rem 1rem calc(2.5rem + var(--toolbar));
   text-align: center;
   background: linear-gradient(to top, rgba(8, 8, 8, 0.78) 0%, rgba(8, 8, 8, 0.4) 55%, transparent 100%);
 
   @include respond-to('md') {
     gap: 1.75rem;
-    padding: 6rem 1rem 2rem;
+    padding: 6rem 1rem calc(2rem + var(--toolbar));
   }
 }
 
