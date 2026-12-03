@@ -58,7 +58,7 @@ const Showcase = ({ onOpenConsultation }) => {
           <div className="gold-divider" />
 
           <p className={styles.showcaseText}>
-            From high-relief sculpted walls to monolithic corporate environments, our multidisciplinary studio transforms raw space into enduring architectural statements that elevate living and commerce.
+            From high-relief sculpted walls to monolithic corporate environments, Black Shades Home Decors is a multidisciplinary interior design and home décor studio in Chennai, transforming raw space into enduring architectural statements that elevate living and commerce.
           </p>
 
           <div className={styles.btnGroup}>

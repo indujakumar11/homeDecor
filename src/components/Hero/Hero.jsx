@@ -18,17 +18,19 @@ const HeroContent = ({ className, contentRef }) => {
         <span className={styles.badgeLine}></span>
       </div>
 
-      {/* Subtitle / Company Name */}
-      <div className={styles.companySubheader}>
-        <span className={styles.blackShades}>BLACK SHADES</span>
-        <span className={styles.decorDot}>•</span>
+      {/* Company name: the page's main heading for search engines and screen
+          readers (the brand is what people search for); styled as the small
+          line above the headline. */}
+      <h1 className={styles.companySubheader}>
+        <span className={styles.blackShades}>BLACK SHADES</span>{' '}
+        <span className={styles.decorDot} aria-hidden="true">•</span>{' '}
         <span className={styles.homeDecors}>HOME DECORS</span>
-      </div>
+      </h1>
 
       {/* Main Headline */}
-      <h1 className={styles.headline}>
+      <p className={styles.headline}>
         Spaces That <span className="gold-text">Inspire.</span>
-      </h1>
+      </p>
 
       {/* Supporting Text */}
       <p className={styles.subtext}>

@@ -2,10 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // The site's public address, for search engines and link previews (canonical
-// URL, Open Graph image, structured data, sitemap). Defaults to the live
-// Cloudflare address; once a custom domain is connected, set SITE_URL as a
-// build variable (e.g. https://www.example.com) and redeploy.
-const SITE_URL = (process.env.SITE_URL || 'https://homedecor.homedecor-blackshade.workers.dev').replace(/\/+$/, '')
+// URL, Open Graph image, structured data, sitemap): the custom domain, so
+// search engines treat it, not the workers.dev copy, as the real site.
+// Override with a SITE_URL build variable if the domain ever changes.
+const SITE_URL = (process.env.SITE_URL || 'https://www.blackshadeshomedecors.com').replace(/\/+$/, '')
 
 // Fills __SITE_URL__ in index.html, and writes robots.txt and sitemap.xml
 // into the build. The site uses hash routes (/#/about), which search engines

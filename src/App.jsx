@@ -28,13 +28,13 @@ const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 // (the one in index.html, shown before the app mounts); anything not listed
 // is the not-found page.
 const SITE_NAME = 'Black Shades Home Decors';
-const HOME_TITLE = `${SITE_NAME} | Premium Interior & Architectural Décor in Chennai`;
+const HOME_TITLE = `${SITE_NAME} | Interior Design & Home Décor in Chennai`;
 const PAGE_TITLES = {
   '/': HOME_TITLE,
   '/about': `About Us | ${SITE_NAME}`,
-  '/services': `Our Services | ${SITE_NAME}`,
+  '/services': `Interior Design & Décor Services in Chennai | ${SITE_NAME}`,
   '/projects': `Our Projects | ${SITE_NAME}`,
-  '/process': `Our Process | ${SITE_NAME}`,
+  '/process': `Our Interior & Sculpture Process | ${SITE_NAME}`,
   '/contact': `Contact Us | ${SITE_NAME}`,
 };
 const NOT_FOUND_TITLE = `Page Not Found | ${SITE_NAME}`;

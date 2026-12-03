@@ -183,6 +183,8 @@
   font-family: var(--font-serif);
   font-size: clamp(0.95rem, 1.6vw, 1.35rem);
   font-weight: 600;
+  // An <h1> (see Hero.jsx); keep the body line height, not the heading one.
+  line-height: inherit;
   letter-spacing: 0.16em;
   color: var(--color-cream);
   margin-bottom: 1.25rem;
@@ -194,7 +196,10 @@
   font-size: 0.8rem;
 }
 
+// A <p> (the brand line above is the page's <h1>), so it sets the heading
+// font itself.
 .headline {
+  font-family: var(--font-serif);
   font-size: var(--text-hero);
   font-weight: 700;
   line-height: 1.08;
