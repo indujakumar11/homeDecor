@@ -152,7 +152,10 @@ function isValidKey(key: string): boolean {
 // origins to be able to read responses from R2-touching routes, so this is
 // tightened to an explicit allowlist. Add new entries here (never a
 // wildcard) if the site or the local Admin Portal moves.
-const PRODUCTION_ORIGINS = ['https://homedecor.homedecor-blackshade.workers.dev'];
+const PRODUCTION_ORIGINS = [
+	'https://www.blackshadeshomedecors.com',
+	'https://homedecor.homedecor-blackshade.workers.dev',
+];
 // The Vite dev server's origins — accepted only when ENVIRONMENT is exactly
 // "development" (worker/.dev.vars), never by a deployed Worker.
 const DEVELOPMENT_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
