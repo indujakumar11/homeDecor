@@ -138,7 +138,7 @@ const Process = ({ type, onSelectType, onOpenConsultation }) => {
             {data.panels.map(({ title, image, points }) => (
               <article key={title.map((s) => s.t).join(' ')} className={styles.panel}>
                 <img className={styles.panelImage} src={image} alt="" loading="lazy" decoding="async" />
-                <div>
+                <div className={styles.panelBody}>
                   <h3 className={styles.panelTitle}>
                     {title.map(({ t, accent }) => (
                       <span key={t} className={accent ? styles.panelTitleGold : undefined}>

@@ -4,6 +4,9 @@
 // Full-height hero below the fixed header (the page's .subpage-layout
 // already offsets it).
 .aboutHero {
+  // Phones: the photo's height as a banner above the text (as on the
+  // Process page).
+  --banner: clamp(470px, 81svh, 740px);
   position: relative;
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100svh - var(--header-height));
@@ -16,10 +19,18 @@
   }
 }
 
+// Behind the text on larger screens; on phones a banner across the top, with
+// the text below it.
 .bg {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+
+  @include respond-to('md') {
+    bottom: auto;
+    height: var(--banner);
+  }
 }
 
 .bgImage {
@@ -28,6 +39,13 @@
   object-fit: cover;
   // Keep the sculpted face and the craftsman in view on narrower screens.
   object-position: 72% center;
+
+  // Slightly closer in on phones. `scale`, not `transform`: the entrance
+  // animation owns `transform`.
+  @include respond-to('md') {
+    scale: 1.12;
+    transform-origin: 72% 50%;
+  }
 }
 
 // The photo's left side is already dark; this deepens it behind the text and
@@ -39,8 +57,18 @@
     linear-gradient(to right, rgba(8, 8, 8, 0.82) 0%, rgba(8, 8, 8, 0.55) 32%, rgba(8, 8, 8, 0.1) 58%, transparent 75%),
     linear-gradient(to top, rgba(8, 8, 8, 0.85) 0%, rgba(8, 8, 8, 0.3) 28%, transparent 45%);
 
+  // Phones: the lower part fades to the page colour, deep enough for the
+  // heading that overlaps it.
   @include respond-to('md') {
-    background: linear-gradient(to top, rgba(8, 8, 8, 0.95) 0%, rgba(8, 8, 8, 0.78) 55%, rgba(8, 8, 8, 0.35) 100%);
+    background: linear-gradient(
+      to bottom,
+      rgba(8, 8, 8, 0.15) 0%,
+      transparent 25%,
+      transparent 40%,
+      rgba(8, 8, 8, 0.75) 64%,
+      rgba(8, 8, 8, 0.92) 82%,
+      var(--color-black) 100%
+    );
   }
 }
 
@@ -54,6 +82,11 @@
   gap: clamp(2.5rem, 7vh, 4rem);
   padding-top: clamp(2.5rem, 7vh, 4.5rem);
   padding-bottom: clamp(2.5rem, 7vh, 4rem);
+
+  // Phones: the heading overlaps the banner's faded lower edge.
+  @include respond-to('md') {
+    padding-top: calc(var(--banner) - 14rem);
+  }
 }
 
 // --- Story ------------------------------------------------------------------
