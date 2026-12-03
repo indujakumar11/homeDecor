@@ -49,11 +49,17 @@ export const ENTRANCE_SCENES = [
     srcSet: srcSetFor('entrance-03'),
     sizes: SIZES_16_9,
     ratio: RATIO_16_9,
-    // The garden photo shows a statue in the distance, through the doors.
-    // This photo's statue is laid over it from the very first frame
-    // (positioned by the handoff above, masked to the statue and its panel),
-    // so only this Buddha is ever seen.
+    // The garden photo shows the lobby in the distance, through the doors.
+    // This photo is laid over it from the very first frame (positioned by
+    // the handoff above), masked to the door opening, so the statue and the
+    // sofa seen through the doors are this photo's from the start and never
+    // change shape as the camera walks in.
     statue: true,
+    // The door opening (inside the door leaves, lintel to threshold) in this
+    // photo's coordinates, from Entrance 01's x 0.4455-0.559. The top and
+    // bottom of this photo fall inside the opening, so those edges are its
+    // own; `feather` softens the window on the inside (x, y).
+    doorway: { x0: 0.258, x1: 0.899, y0: 0, y1: 1, feather: [0.015, 0.06] },
     // Gentle final push toward the statue before the camera turns.
     push: { fx: 0.5, fy: 0.4, scale: 1.08 },
   },

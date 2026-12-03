@@ -56,6 +56,12 @@
   inset: 0;
   perspective: calc(var(--room) / 2);
   perspective-origin: 50% 50%;
+  transition: opacity 0.45s ease;
+
+  // Until the first frame's photos are decoded (see EntranceIntro.jsx).
+  &.waiting {
+    opacity: 0;
+  }
 }
 
 .room {
@@ -157,26 +163,45 @@
   }
 }
 
-// The Buddha photo: an extra elliptical mask around the statue and its
-// panel (statue spans x 40-60%, y 19-62% of the photo). --spot (0-1, set
-// per frame) opens it from just the statue out to the whole photo.
+// The Buddha photo: an extra rectangular mask, the garden photo's door
+// opening (see `doorway` in data/entranceScenes.js), so everything seen
+// through the doors, statue and sofa alike, is this one photo. The window's
+// edges (--wx0/--wx1/--wy0/--wy1, fractions of the photo, set per frame)
+// open out past the photo's edges as the camera passes through the doors;
+// --wfx/--wfy soften them on the inside, so the door leaves stay crisp.
 .layer.statue {
-  --spot: 0;
-  $spot-mask: radial-gradient(
-    ellipse calc(22% + var(--spot) * 160%) calc(38% + var(--spot) * 160%) at 50% 40%,
-    #000 55%,
-    transparent 100%
+  --wx0: 0%;
+  --wx1: 100%;
+  --wy0: 0%;
+  --wy1: 100%;
+  --wfx: 0%;
+  --wfy: 0%;
+  $window-x: linear-gradient(
+    to right,
+    transparent var(--wx0),
+    #000 calc(var(--wx0) + var(--wfx)),
+    #000 calc(var(--wx1) - var(--wfx)),
+    transparent var(--wx1)
+  );
+  $window-y: linear-gradient(
+    to bottom,
+    transparent var(--wy0),
+    #000 calc(var(--wy0) + var(--wfy)),
+    #000 calc(var(--wy1) - var(--wfy)),
+    transparent var(--wy1)
   );
   -webkit-mask-image:
     linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
     linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
-    $spot-mask;
-  -webkit-mask-composite: source-in, source-in;
+    $window-x,
+    $window-y;
+  -webkit-mask-composite: source-in, source-in, source-in;
   mask-image:
     linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
     linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
-    $spot-mask;
-  mask-composite: intersect, intersect;
+    $window-x,
+    $window-y;
+  mask-composite: intersect, intersect, intersect;
 }
 
 .bloom {

@@ -4,25 +4,29 @@ import { useGSAP } from '@gsap/react';
 import { gsap, getLenis, prefersReducedMotion } from '../../lib/smoothScroll';
 import { shouldShowPreloader, markPreloaderComplete } from '../../lib/preloaderSignal';
 import { lockScroll, unlockScroll as unlockScrollShared } from '../../lib/scrollLock';
-import { ENTRANCE_FIRST } from '../../data/entranceScenes';
+import { ENTRANCE_FIRST, ENTRANCE_SCENES } from '../../data/entranceScenes';
 import styles from './Preloader.module.scss';
 
 const LOGO_SRC = 'assets/logo/black-shades-logo-full.webp';
 
-const MAX_EXTRA_WAIT = 500; // ms — hard cap on top of the intro if the first image is slow/broken
+const MAX_EXTRA_WAIT = 1500; // ms — hard cap on top of the intro if the first frame is slow/broken
 
-// Same srcset/sizes as the EntranceIntro's first layer, so the browser picks
-// (and caches) the exact file the intro will render. Other routes open on
-// their own content, so there's nothing to wait for there.
+// The intro's first frame: the garden path, and the Buddha photo seen
+// through its doors.
+const FIRST_FRAME = [ENTRANCE_FIRST, ENTRANCE_SCENES.find((scene) => scene.statue)].filter(Boolean);
+
+// Same srcset/sizes as the EntranceIntro's layers, so the browser picks (and
+// caches) the exact files the intro will render. Other routes open on their
+// own content, so there's nothing to wait for there.
 function preloadFirstFrame(isHome) {
   if (!isHome) return Promise.resolve();
-  return new Promise((resolve) => {
+  return Promise.all(FIRST_FRAME.map((scene) => new Promise((resolve) => {
     const img = new Image();
     img.onload = resolve;
     img.onerror = resolve;
-    img.sizes = ENTRANCE_FIRST.sizes;
-    img.srcset = ENTRANCE_FIRST.srcSet;
-  });
+    img.sizes = scene.sizes;
+    img.srcset = scene.srcSet;
+  })));
 }
 
 function waitMs(ms) {

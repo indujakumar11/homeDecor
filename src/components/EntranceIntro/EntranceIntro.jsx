@@ -61,9 +61,9 @@ function computeFrame(p, stageW, stageH) {
   const [path, buddha, wall] = ENTRANCE_SCENES;
   const layers = ENTRANCE_SCENES.map(() => ({ s: 1, x: 0, y: 0, o: 0 }));
 
-  // The Buddha photo (layer 1) is on screen from the first frame: masked to
-  // its statue (spot = 0) and laid exactly over the distant statue seen
-  // through the garden photo's front doors, then, as the camera passes
+  // The Buddha photo (layer 1) is on screen from the first frame: laid
+  // exactly over the lobby seen through the garden photo's front doors and
+  // masked to the door opening (spot = 0), then, as the camera passes
   // through the doorway, opening out (spot -> 1) to fill the frame.
   if (p < END_PATH) {
     const z = zoomFrame(path.handoff, progress(p, 0, END_PATH));
@@ -145,6 +145,21 @@ function detectMode() {
   return 'cinematic';
 }
 
+// The Buddha photo's door-opening window (see .layer.statue): the doorway
+// at spot = 0, opening out past every edge of the photo by spot = 1.
+const DOOR_WINDOW = ENTRANCE_SCENES.find((scene) => scene.doorway).doorway;
+const setDoorway = (el, spot) => {
+  const t = spot; // already eased (see zoomFrame's fade)
+  const pct = (v) => `${(v * 100).toFixed(2)}%`;
+  const [fx, fy] = DOOR_WINDOW.feather;
+  el.style.setProperty('--wx0', pct(lerp(DOOR_WINDOW.x0, -0.4, t)));
+  el.style.setProperty('--wx1', pct(lerp(DOOR_WINDOW.x1, 1.4, t)));
+  el.style.setProperty('--wy0', pct(lerp(DOOR_WINDOW.y0, -0.4, t)));
+  el.style.setProperty('--wy1', pct(lerp(DOOR_WINDOW.y1, 1.4, t)));
+  el.style.setProperty('--wfx', pct(lerp(fx, 0.2, t)));
+  el.style.setProperty('--wfy', pct(lerp(fy, 0.2, t)));
+};
+
 const setLayer = (el, { s, x, y, o, spot }) => {
   if (!el) return;
   el.style.transform = `translate3d(${(x * 100).toFixed(3)}%, ${(y * 100).toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
@@ -155,7 +170,7 @@ const setLayer = (el, { s, x, y, o, spot }) => {
   // mask is closed (spot = 0) it does the softening instead.
   const feather = Math.max((1 - o) * 14, Math.max(0, 1 - s) * 32 * (spot ?? 1));
   el.style.setProperty('--feather', `${feather.toFixed(2)}%`);
-  if (spot !== undefined) el.style.setProperty('--spot', spot.toFixed(4));
+  if (spot !== undefined) setDoorway(el, spot);
   el.style.visibility = o > 0.001 ? 'visible' : 'hidden';
 };
 
@@ -181,6 +196,21 @@ const EntranceStage = ({ mode }) => {
   const meltRef = useRef(null);
   const triggerRef = useRef(null);
 
+  // The first frame is two photos: the garden path and, through its doors,
+  // the Buddha photo's lobby. The view stays hidden until both are decoded,
+  // so the garden photo's own lobby (a different sofa) never flashes first.
+  const [firstFrameReady, setFirstFrameReady] = useState(!cinematic);
+  const pendingFirst = useRef(new Set(cinematic ? ['path', 'statue'] : []));
+  const markReady = (key) => {
+    const pending = pendingFirst.current;
+    if (!pending.delete(key) || pending.size) return;
+    setFirstFrameReady(true);
+  };
+  const whenDecoded = (img, key) => {
+    if (!img) return;
+    Promise.resolve(img.decode?.()).catch(() => {}).then(() => markReady(key));
+  };
+
   const handleFirstLoad = () => {
     if (!cinematic) return;
     setLoadRest(true);
@@ -195,7 +225,16 @@ const EntranceStage = ({ mode }) => {
 
   // A cached first image can finish before React attaches onLoad.
   useEffect(() => {
-    if (layerRefs.current[0]?.complete) handleFirstLoad();
+    const [first, statue] = layerRefs.current;
+    if (first?.complete) {
+      handleFirstLoad();
+      whenDecoded(first, 'path');
+    }
+    if (cinematic && statue?.complete) whenDecoded(statue, 'statue');
+    // Failed images reveal the view at once (onError). This only caps the
+    // wait on a very slow connection; the brand title shows meanwhile.
+    const fallback = setTimeout(() => setFirstFrameReady(true), 12000);
+    return () => clearTimeout(fallback);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -369,8 +408,16 @@ const EntranceStage = ({ mode }) => {
   };
 
   const renderLayer = (scene, i) => {
-    // The statue photo is visible from the first frame, so it loads up front.
-    const load = i === 0 || loadRest || (cinematic && scene.statue);
+    // The statue photo is part of the first frame, so it loads up front, at
+    // the same priority as the first photo.
+    const firstFrame = i === 0 || (cinematic && scene.statue);
+    const load = firstFrame || loadRest;
+    const firstKey = i === 0 ? 'path' : 'statue';
+    const onLoad = (e) => {
+      if (i === 0) handleFirstLoad();
+      if (firstFrame) whenDecoded(e.currentTarget, firstKey);
+      else decodeAhead(e);
+    };
     return (
       <img
         key={scene.id}
@@ -382,9 +429,10 @@ const EntranceStage = ({ mode }) => {
         alt={i === 0 ? scene.alt : ''}
         aria-hidden={i === 0 ? undefined : true}
         decoding="async"
-        fetchPriority={i === 0 ? 'high' : 'low'}
+        fetchPriority={firstFrame ? 'high' : 'low'}
         draggable={false}
-        onLoad={i === 0 ? handleFirstLoad : decodeAhead}
+        onLoad={onLoad}
+        onError={firstFrame ? () => markReady(firstKey) : undefined}
       />
     );
   };
@@ -418,7 +466,7 @@ const EntranceStage = ({ mode }) => {
       aria-label="Welcome to Black Shades Home Decors"
     >
       <div ref={stageRef} className={styles.stage}>
-        <div className={styles.view}>
+        <div className={`${styles.view} ${firstFrameReady ? '' : styles.waiting}`}>
           <div ref={roomRef} className={styles.room}>
             <div ref={cameraRef} className={styles.camera}>
               {cinematic && renderFill(frontScenes[frontScenes.length - 1], 0, true)}
