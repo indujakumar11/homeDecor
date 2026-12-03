@@ -366,7 +366,7 @@ const EntranceStage = ({ mode }) => {
     const lenis = getLenis();
     if (lenis) {
       lenis.scrollTo(target, {
-        duration: cinematic ? 3 : 1.2,
+        duration: cinematic ? 2.4 : 1.2,
         easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
       });
     } else {

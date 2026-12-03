@@ -3,7 +3,7 @@
 
 // Tall scroll track; the sticky stage inside stays on screen while the
 // visitor scrolls through it. Extra height = scroll distance of the intro:
-// ~2 screen-heights, i.e. about 2-3 scrolls/swipes to reach the homepage.
+// ~1.6 screen-heights, i.e. about 2 scrolls/swipes to reach the homepage.
 //
 // The stage is the *largest* viewport height (lvh: the screen with the
 // browser's toolbars collapsed), not the smallest, so when a phone's address
@@ -13,8 +13,8 @@
 // by that much (see .brand, .heroOverlay).
 .intro {
   position: relative;
-  height: calc(100vh + 200vh);
-  height: calc(100lvh + 200vh);
+  height: calc(100vh + 160vh);
+  height: calc(100lvh + 160vh);
   background: var(--color-black);
 
   &.still {
