@@ -1,19 +1,24 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap, ScrollTrigger, getLenis, prefersReducedMotion } from '../../lib/smoothScroll';
-import { ENTRANCE_SCENES } from '../../data/entranceScenes';
+import { ENTRANCE_DOOR, ENTRANCE_SCENES } from '../../data/entranceScenes';
 import Hero from '../Hero/Hero';
 import styles from './EntranceIntro.module.scss';
 
 // Timeline in abstract "beats" (scroll progress units). The section's CSS
 // height turns the total into scroll distance; each value is where a beat
 // ends.
-const END_PATH = 2.4; // 01 -> 03: up the garden path, through the doors to the statue
-const END_SETTLE = 2.9; // 03: settle in front of the Buddha
-const END_TURN = 4.2; // turn right, 90 degrees, to face the relief wall
-const TOTAL = 6.9; // 05: walk toward the face, Hero text appears, held, hand off
+const DOOR_OPEN = [0.12, 0.95]; // the closed front door swings open
+const WALK_FROM = 0.25; // the camera starts walking in as the doors open
+const END_PATH = 2.4; // up the path and through the doorway to the statue
+const END_SETTLE = 2.9; // settle in front of the Buddha
+const END_TURN = 4.4; // turn right across the lobby to the relief wall
+// The lobby photo fades in over the Buddha close-up over this much of the
+// track, before the turn starts.
+const LOBBY_FADE = 0.25;
+const TOTAL = 6.9; // move toward the face, Hero text appears, held, hand off
 // Crossing the threshold, where warm light from the lobby blooms.
-const DOORWAY = 1.6;
+const DOORWAY = 1.85;
 
 // The Hero's lines rise in one after another over the relief wall, starting
 // here; each takes HERO_LINE and starts HERO_STAGGER after the previous one.
@@ -23,9 +28,12 @@ const HERO_STAGGER = 0.1;
 const HERO_LINE = 0.4;
 // The header returns once the text is mostly in, not while it is a ghost.
 const HEADER_FROM = HERO_FROM + 0.45;
-// Landing snap (see below): from this share of the track, a scroll that
-// stops short of the Hero frame eases onto it.
-const LANDING_FROM = 0.68;
+// Landing snap (see below): from this share of the track (the Hero text
+// nearly all in), a scroll that stops short of the Hero frame eases onto it.
+// Not earlier: the slow approach to the sculpture should play at the
+// visitor's own pace, not jump.
+const LANDING_FROM = 0.86;
+const LANDING_DURATION = 1.1;
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const progress = (p, a, b) => clamp01((p - a) / (b - a));
@@ -40,13 +48,13 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // handoff region exactly on the full frame at u = 1; the successor is drawn
 // at the matching scale/offset so the two photos overlap pixel-for-pixel
 // wherever their landmarks agree. x/y are fractions of the layer's size.
-function zoomFrame({ cx, cy, w, fade }, u) {
+function zoomFrame({ cx, cy, w }, u) {
   const s = Math.pow(1 / w, u);
   const tx = (0.5 + (cx - 0.5) / (1 - w) - 0.5) * (1 - s);
   const ty = (0.5 + (cy - 0.5) / (1 - w) - 0.5) * (1 - s);
   return {
-    current: { s, x: tx, y: ty, o: 1 },
-    next: { s: w * s, x: (cx - 0.5) * s + tx, y: (cy - 0.5) * s + ty, o: smooth(fade[0], fade[1], u) },
+    current: { s, x: tx, y: ty },
+    next: { s: w * s, x: (cx - 0.5) * s + tx, y: (cy - 0.5) * s + ty },
   };
 }
 
@@ -58,19 +66,19 @@ function clampOffset(offset, scale, layerSize, areaSize) {
 }
 
 function computeFrame(p, stageW, stageH) {
-  const [path, buddha, wall] = ENTRANCE_SCENES;
+  const [path, buddha, room] = ENTRANCE_SCENES;
   const layers = ENTRANCE_SCENES.map(() => ({ s: 1, x: 0, y: 0, o: 0 }));
 
-  // The Buddha photo (layer 1) is on screen from the first frame: laid
-  // exactly over the lobby seen through the garden photo's front doors and
-  // masked to the door opening (spot = 0), then, as the camera passes
-  // through the doorway, opening out (spot -> 1) to fill the frame.
+  // The garden path walks in toward the doorway; the Buddha photo behind it
+  // is seen through the door opening only (see .layer.path), and the door
+  // frame and leaves dissolve as the camera passes through.
   if (p < END_PATH) {
-    const z = zoomFrame(path.handoff, progress(p, 0, END_PATH));
-    layers[0] = z.current;
-    layers[1] = { ...z.next, o: 1, spot: z.next.o };
+    const u = progress(p, WALK_FROM, END_PATH);
+    const z = zoomFrame(path.handoff, u);
+    layers[0] = { ...z.current, o: 1 - smooth(path.passThrough[0], path.passThrough[1], u) };
+    layers[1] = { ...z.next, o: 1 };
   } else {
-    // Final push toward the statue, then held while the camera turns away.
+    // Final push toward the statue, then held while the lobby takes over.
     const s = lerp(1, buddha.push.scale, smooth(0, 1, progress(p, END_PATH, END_SETTLE)));
     layers[1] = {
       s,
@@ -81,41 +89,75 @@ function computeFrame(p, stageW, stageH) {
     };
   }
 
-  // The relief wall is the room's right-hand wall (see the .wall rules),
-  // shown at the photo's own framing from the moment it swings into view;
-  // no zoom from here on, just a gentle pan along it.
-  const layerW = Math.max(stageW, stageH * wall.ratio);
-  const layerH = layerW / wall.ratio;
-  const roomW = Math.max(stageW, 0.9 * stageH); // matches --room in the SCSS
-  const { focus } = wall;
-  // From the start of the turn to the end, the sculpture grows steadily as
-  // the camera moves toward it.
-  const s = wall.scale * lerp(1, wall.grow, smooth(0, 1, progress(p, END_SETTLE, TOTAL)));
-  const visible = roomW / (s * layerW); // fraction of the photo's width in view
-  const drift = smooth(0, 1, progress(p, END_SETTLE, TOTAL - 0.2));
-  const fx = lerp(focus.from, focus.to, drift);
-  const fy = lerp(focus.fy, focus.fyTo ?? focus.fy, drift);
-  const cx = Math.min(1 - visible / 2, Math.max(visible / 2, fx));
-  layers[2] = {
-    s,
-    x: clampOffset((0.5 - cx) * s, s, layerW, roomW),
-    y: clampOffset((0.5 - fy) * s, s, layerH, stageH),
-    o: 1,
-  };
+  // The turn, inside the lobby photo. It appears under the Buddha close-up,
+  // placed so its own (small) Buddha lies exactly beneath the close-up's
+  // statue, and takes over around it: the close-up closes to the statue
+  // alone (spot 1 -> 0), so the statue never changes. Then the camera turns
+  // right across the room, as a visitor turns their head, carrying the
+  // statue (pinned to the room) out of view to the left; then it walks
+  // slowly toward the sculpted face.
+  if (p >= END_SETTLE) {
+    const r3 = buddha.ratio;
+    const r6 = room.ratio;
+    const L3 = Math.max(stageW, stageH * r3);
+    const H3 = L3 / r3;
+    const L6 = Math.max(stageW, stageH * r6);
+    const H6 = L6 / r6;
+    const ps = buddha.push.scale;
+    const s3 = ps;
+    const x3 = (buddha.push.fx - 0.5) * (1 - ps);
+    const y3 = (buddha.push.fy - 0.5) * (1 - ps);
+    const { cx, cy, w } = room.buddha;
+    const hh = w * (r6 / r3); // the close-up's height, in lobby-photo fractions
+    // Framing A: the lobby photo under the close-up; the screen centre in
+    // lobby-photo fractions, and the zoom.
+    const a = {
+      s: (L3 * s3) / (w * L6),
+      fx: cx - (x3 / s3) * w,
+      fy: cy - (y3 / s3) * hh,
+    };
+    const turn = smooth(0, 1, progress(p, END_SETTLE + LOBBY_FADE, END_TURN));
+    const walk = smooth(0, 1, progress(p, END_TURN, TOTAL));
+    const from = p < END_TURN ? a : room.turned;
+    const to = p < END_TURN ? room.turned : room.final;
+    const t = p < END_TURN ? turn : walk;
+    const s = Math.exp(lerp(Math.log(from.s), Math.log(to.s), t));
+    const fx = lerp(from.fx, to.fx, t);
+    const fy = lerp(from.fy, to.fy, t);
+    const x6 = clampOffset((0.5 - fx) * s, s, L6, stageW);
+    const y6 = clampOffset((0.5 - fy) * s, s, H6, stageH);
+    layers[2] = { s, x: x6, y: y6, o: 1 };
 
-  // Camera yaw: a full 90-degree right turn from the Buddha wall to the relief
-  // wall. The gaps that open above and below the receding corner mid-turn
-  // are filled by each wall's blurred extension (see .fill), so the view
-  // itself never zooms.
-  const turn = 90 * smooth(0, 1, progress(p, END_SETTLE, END_TURN));
-  const rad = (turn * Math.PI) / 180;
+    // The close-up, pinned to the lobby photo: same scale and place as its
+    // statue in the room, wherever the camera turns.
+    const s3r = (s * w * L6) / L3;
+    const x3r = (x6 * L6 + (cx - 0.5) * s * L6) / L3;
+    const y3r = (y6 * H6 + (cy - 0.5) * s * H6) / H3;
+    // Gone once the statue and its soft edge (to 73% of the photo) have
+    // turned out of view on the left.
+    const rightEdge = x3r * L3 + (0.73 - 0.5) * s3r * L3;
+    layers[1] = {
+      s: s3r,
+      x: x3r,
+      y: y3r,
+      o: rightEdge > -stageW / 2 ? 1 : 0,
+      spot: 1 - smooth(END_SETTLE, END_SETTLE + LOBBY_FADE, p),
+    };
+  }
+
+  // The closed door: both leaves swing inward on their hinges, darkening as
+  // they turn from the light, and are gone by the time the walk-in is well
+  // under way.
+  const open = smooth(DOOR_OPEN[0], DOOR_OPEN[1], p);
+  const doorAngle = 84 * open;
 
   return {
     layers,
-    turn,
-    // Walls darken toward the corner as they angle away from the camera.
-    frontShade: Math.sin(rad),
-    wallShade: turn > 0 ? Math.cos(rad) : 0,
+    door: {
+      angle: doorAngle,
+      shade: 0.55 * Math.sin((doorAngle * Math.PI) / 180),
+      o: (1 - smooth(DOOR_OPEN[1] - 0.1, DOOR_OPEN[1] + 0.12, p)) * layers[0].o,
+    },
     // Gaze lifts from the path to the doorway.
     tiltX: 2 * (1 - progress(p, 0, END_PATH)),
     brand: 1 - smooth(0, 0.45, p),
@@ -145,49 +187,48 @@ function detectMode() {
   return 'cinematic';
 }
 
-// The Buddha photo's door-opening window (see .layer.statue): the doorway
-// at spot = 0, opening out past every edge of the photo by spot = 1.
-const DOOR_WINDOW = ENTRANCE_SCENES.find((scene) => scene.doorway).doorway;
-const setDoorway = (el, spot) => {
-  const t = spot; // already eased (see zoomFrame's fade)
-  const pct = (v) => `${(v * 100).toFixed(2)}%`;
-  const [fx, fy] = DOOR_WINDOW.feather;
-  el.style.setProperty('--wx0', pct(lerp(DOOR_WINDOW.x0, -0.4, t)));
-  el.style.setProperty('--wx1', pct(lerp(DOOR_WINDOW.x1, 1.4, t)));
-  el.style.setProperty('--wy0', pct(lerp(DOOR_WINDOW.y0, -0.4, t)));
-  el.style.setProperty('--wy1', pct(lerp(DOOR_WINDOW.y1, 1.4, t)));
-  el.style.setProperty('--wfx', pct(lerp(fx, 0.2, t)));
-  el.style.setProperty('--wfy', pct(lerp(fy, 0.2, t)));
+const layerTransform = ({ s, x, y }) =>
+  `translate3d(${(x * 100).toFixed(3)}%, ${(y * 100).toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
+
+const setLayer = (el, layer) => {
+  if (!el) return;
+  el.style.transform = layerTransform(layer);
+  el.style.opacity = layer.o.toFixed(3);
+  el.style.visibility = layer.o > 0.001 ? 'visible' : 'hidden';
+  if (layer.spot !== undefined) el.style.setProperty('--spot', layer.spot.toFixed(4));
 };
 
-const setLayer = (el, { s, x, y, o, spot }) => {
-  if (!el) return;
-  el.style.transform = `translate3d(${(x * 100).toFixed(3)}%, ${(y * 100).toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
-  el.style.opacity = o.toFixed(3);
-  // Soft edges while a photo fades in over its predecessor, and for as long
-  // as it is still smaller than the frame, so its edge never shows as a
-  // rectangle or seam; sharp again once it fills the frame. While the statue
-  // mask is closed (spot = 0) it does the softening instead.
-  const feather = Math.max((1 - o) * 14, Math.max(0, 1 - s) * 32 * (spot ?? 1));
-  el.style.setProperty('--feather', `${feather.toFixed(2)}%`);
-  if (spot !== undefined) setDoorway(el, spot);
-  el.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-};
+// A door leaf's box (fractions of the garden photo) and its slice of the
+// closed-door crop, as CSS.
+function leafStyle({ x0, w }, side) {
+  const { crop, leaves, src } = ENTRANCE_DOOR;
+  const cw = crop.x1 - crop.x0;
+  const ch = crop.y1 - crop.y0;
+  const pct = (v) => `${(v * 100).toFixed(3)}%`;
+  return {
+    left: pct(x0),
+    top: pct(leaves.y0),
+    width: pct(w),
+    height: pct(leaves.h),
+    transformOrigin: side === 'left' ? '0% 50%' : '100% 50%',
+    backgroundImage: `url(${src})`,
+    backgroundSize: `${pct(cw / w)} ${pct(ch / leaves.h)}`,
+    backgroundPosition: `${pct((crop.x0 - x0) / (w - cw))} ${pct((crop.y0 - leaves.y0) / (leaves.h - ch))}`,
+  };
+}
 
 const EntranceStage = ({ mode }) => {
   const cinematic = mode === 'cinematic';
-  // Only the first photo (and the statue photo layered over it) loads up
-  // front; the rest follow once it's on screen.
+  // The first frame's photos (and the door) load up front; the lobby photo
+  // follows once they are on screen.
   const [loadRest, setLoadRest] = useState(false);
 
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
-  const roomRef = useRef(null);
-  const fillRefs = useRef([]);
   const cameraRef = useRef(null);
-  const wallRef = useRef(null);
-  const frontShadeRef = useRef(null);
-  const wallShadeRef = useRef(null);
+  const rigRef = useRef(null);
+  const leafRefs = useRef([]);
+  const leafShadeRefs = useRef([]);
   const layerRefs = useRef([]);
   const brandRef = useRef(null);
   const bloomRef = useRef(null);
@@ -196,11 +237,11 @@ const EntranceStage = ({ mode }) => {
   const meltRef = useRef(null);
   const triggerRef = useRef(null);
 
-  // The first frame is two photos: the garden path and, through its doors,
-  // the Buddha photo's lobby. The view stays hidden until both are decoded,
-  // so the garden photo's own lobby (a different sofa) never flashes first.
+  // The first frame is the garden photo, the closed door leaves over it and
+  // the Buddha photo behind them; the view stays hidden until all three are
+  // decoded, so nothing pops in after it appears.
   const [firstFrameReady, setFirstFrameReady] = useState(!cinematic);
-  const pendingFirst = useRef(new Set(cinematic ? ['path', 'statue'] : []));
+  const pendingFirst = useRef(new Set(cinematic ? ['path', 'statue', 'door'] : []));
   const markReady = (key) => {
     const pending = pendingFirst.current;
     if (!pending.delete(key) || pending.size) return;
@@ -223,14 +264,21 @@ const EntranceStage = ({ mode }) => {
     e.currentTarget.decode?.().catch(() => {});
   };
 
-  // A cached first image can finish before React attaches onLoad.
   useEffect(() => {
+    // A cached first image can finish before React attaches onLoad.
     const [first, statue] = layerRefs.current;
     if (first?.complete) {
       handleFirstLoad();
       whenDecoded(first, 'path');
     }
     if (cinematic && statue?.complete) whenDecoded(statue, 'statue');
+    // The door leaves are CSS backgrounds: load (and decode) the crop here.
+    if (cinematic) {
+      const door = new Image();
+      door.onload = () => whenDecoded(door, 'door');
+      door.onerror = () => markReady('door');
+      door.src = ENTRANCE_DOOR.src;
+    }
     // Failed images reveal the view at once (onError). This only caps the
     // wait on a very slow connection; the brand title shows meanwhile.
     const fallback = setTimeout(() => setFirstFrameReady(true), 12000);
@@ -263,19 +311,20 @@ const EntranceStage = ({ mode }) => {
       const f = computeFrame(proxy.p, stage.clientWidth, stage.clientHeight);
       f.layers.forEach((layer, i) => setLayer(layerRefs.current[i], layer));
 
+      // The door leaves ride on the garden photo.
+      const rig = rigRef.current;
+      rig.style.transform = layerTransform(f.layers[0]);
+      rig.style.opacity = f.door.o.toFixed(3);
+      rig.style.visibility = f.door.o > 0.001 ? 'visible' : 'hidden';
+      leafRefs.current.forEach((leaf, i) => {
+        leaf.style.transform = `rotateY(${(i === 0 ? f.door.angle : -f.door.angle).toFixed(3)}deg)`;
+      });
+      leafShadeRefs.current.forEach((shade) => { shade.style.opacity = f.door.shade.toFixed(3); });
+
       // Opening gaze tilt only on larger screens; phones get the flat move.
       cameraRef.current.style.transform = wideScreen.matches
         ? `scale(1.04) rotateX(${f.tiltX.toFixed(3)}deg)`
         : 'none';
-
-      // Always a 3D rotation (0deg until the turn) and the wall always
-      // rendered — it sits edge-on, out of view, until the camera turns. Both
-      // keep the browser from doing first-time setup (3D compositing,
-      // decoding the panorama, rasterising the blurred fills) at the moment
-      // the turn starts, which showed as a black frame.
-      roomRef.current.style.transform = `rotateY(${f.turn.toFixed(3)}deg)`;
-      frontShadeRef.current.style.opacity = f.frontShade.toFixed(3);
-      wallShadeRef.current.style.opacity = f.wallShade.toFixed(3);
 
       brandRef.current.style.opacity = f.brand.toFixed(3);
       brandRef.current.style.transform = `translate3d(0, ${f.brandShift.toFixed(1)}px, 0)`;
@@ -341,7 +390,7 @@ const EntranceStage = ({ mode }) => {
       }
       if (target === null) return;
       const lenis = getLenis();
-      if (lenis) lenis.scrollTo(target, { duration: 0.7 });
+      if (lenis) lenis.scrollTo(target, { duration: LANDING_DURATION });
       else window.scrollTo({ top: target, behavior: 'smooth' });
     };
     window.addEventListener('scroll', trackDirection, { passive: true });
@@ -399,7 +448,7 @@ const EntranceStage = ({ mode }) => {
     const lenis = getLenis();
     if (lenis) {
       lenis.scrollTo(target, {
-        duration: cinematic ? 2.8 : 1.2,
+        duration: cinematic ? 3.5 : 1.2,
         easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
       });
     } else {
@@ -408,8 +457,8 @@ const EntranceStage = ({ mode }) => {
   };
 
   const renderLayer = (scene, i) => {
-    // The statue photo is part of the first frame, so it loads up front, at
-    // the same priority as the first photo.
+    // The garden and Buddha photos make up the first frame, so they load up
+    // front, at the same priority; the lobby photo follows.
     const firstFrame = i === 0 || (cinematic && scene.statue);
     const load = firstFrame || loadRest;
     const firstKey = i === 0 ? 'path' : 'statue';
@@ -418,11 +467,12 @@ const EntranceStage = ({ mode }) => {
       if (firstFrame) whenDecoded(e.currentTarget, firstKey);
       else decodeAhead(e);
     };
+    const role = !cinematic ? '' : [styles.path, styles.statue, styles.room][i];
     return (
       <img
         key={scene.id}
         ref={(el) => { layerRefs.current[i] = el; }}
-        className={`${styles.layer} ${scene.statue ? styles.statue : ''}`}
+        className={`${styles.layer} ${role}`}
         style={{ '--ratio': scene.ratio }}
         srcSet={load ? scene.srcSet : undefined}
         sizes={scene.sizes}
@@ -437,27 +487,7 @@ const EntranceStage = ({ mode }) => {
     );
   };
 
-  // Soft, blurred extension of a wall's photo, behind its sharp layers; only
-  // its top and bottom ever show, mid-turn, filling the corner's gaps. It is
-  // blurred anyway, so `sizes` asks for the smallest file (cheap to decode
-  // and blur).
-  const renderFill = (scene, i, load) => (
-    <img
-      ref={(el) => { fillRefs.current[i] = el; }}
-      className={styles.fill}
-      srcSet={load ? scene.srcSet : undefined}
-      sizes="480px"
-      onLoad={decodeAhead}
-      alt=""
-      aria-hidden="true"
-      decoding="async"
-      draggable={false}
-    />
-  );
-
-  // Front wall: the walk-in photos. Right wall: the relief-wall panorama.
-  const frontScenes = cinematic ? ENTRANCE_SCENES.slice(0, -1) : ENTRANCE_SCENES.slice(0, 1);
-  const wallScene = ENTRANCE_SCENES[ENTRANCE_SCENES.length - 1];
+  const [pathScene, buddhaScene, roomScene] = ENTRANCE_SCENES;
 
   return (
     <section
@@ -467,17 +497,22 @@ const EntranceStage = ({ mode }) => {
     >
       <div ref={stageRef} className={styles.stage}>
         <div className={`${styles.view} ${firstFrameReady ? '' : styles.waiting}`}>
-          <div ref={roomRef} className={styles.room}>
-            <div ref={cameraRef} className={styles.camera}>
-              {cinematic && renderFill(frontScenes[frontScenes.length - 1], 0, true)}
-              {frontScenes.map(renderLayer)}
-              <div ref={frontShadeRef} className={styles.shade} aria-hidden="true" />
-            </div>
+          <div ref={cameraRef} className={styles.camera}>
+            {cinematic && renderLayer(roomScene, 2)}
+            {cinematic && renderLayer(buddhaScene, 1)}
+            {renderLayer(pathScene, 0)}
             {cinematic && (
-              <div ref={wallRef} className={styles.wall}>
-                {renderFill(wallScene, 1, loadRest)}
-                {renderLayer(wallScene, frontScenes.length)}
-                <div ref={wallShadeRef} className={styles.shade} aria-hidden="true" />
+              <div ref={rigRef} className={styles.doorRig} style={{ '--ratio': pathScene.ratio }} aria-hidden="true">
+                {['left', 'right'].map((side, i) => (
+                  <div
+                    key={side}
+                    ref={(el) => { leafRefs.current[i] = el; }}
+                    className={styles.leaf}
+                    style={leafStyle(ENTRANCE_DOOR.leaves[side], side)}
+                  >
+                    <div ref={(el) => { leafShadeRefs.current[i] = el; }} className={styles.leafShade} />
+                  </div>
+                ))}
               </div>
             )}
           </div>
