@@ -35,7 +35,10 @@ const CROPS = [
     box: [l / 2576, 975 / 1450, r / 2576, 1178 / 1450],
     widths: [560],
   })),
-  { src: 'interior-mockup.png', out: 'interior-hero', box: [560 / 1672, 64 / 941, 1, 388 / 941], widths: [1112] },
+  // The client's lobby photo; only its top part is the photo (the rest is a
+  // black band), so the crop stops just above that band's lit edge. The top
+  // is trimmed too, below a smeared patch of ceiling above the relief face.
+  { src: 'interior-hero-bg.png', out: 'interior-hero', box: [0, 436 / 4705, 1, 1935 / 4705], widths: [1280, 1920, 2560, 3840] },
   { src: 'interior-mockup.png', out: 'interior-materials', box: [0, 718 / 941, 250 / 1672, 1], widths: [250] },
   { src: 'interior-mockup.png', out: 'interior-team', box: [575 / 1672, 718 / 941, 770 / 1672, 1], widths: [195] },
   { src: 'interior-mockup.png', out: 'interior-quality', box: [1110 / 1672, 718 / 941, 1290 / 1672, 1], widths: [180] },

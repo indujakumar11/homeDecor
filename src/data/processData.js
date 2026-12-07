@@ -30,7 +30,10 @@ export const PROCESSES = {
       { icon: House, label: ['Residential', 'Interiors'] },
       { icon: Building2, label: ['Commercial', 'Interiors'] },
     ],
-    hero: { srcSet: 'assets/process/interior-hero.webp 1112w', src: 'assets/process/interior-hero.webp' },
+    hero: {
+      srcSet: [1280, 1920, 2560, 3840].map((w) => `assets/process/interior-hero-${w}.webp ${w}w`).join(', '),
+      src: 'assets/process/interior-hero-1920.webp',
+    },
     journey: {
       eyebrow: 'Our Process',
       title: [{ t: 'Our ' }, { t: 'Interior Design', accent: true }, { t: ' Journey' }],
