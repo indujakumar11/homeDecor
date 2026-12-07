@@ -46,6 +46,20 @@
 .heroMural .heroImage {
   object-position: 60% center;
 }
+
+// Phones see a narrow slice of the wide lobby photo: a slightly shorter
+// banner shows the photo a little smaller (more of it), framed on the Buddha.
+.heroInterior {
+  @include respond-to('md') {
+    --banner: clamp(170px, 24svh, 215px);
+  }
+}
+
+.heroInterior .heroImage {
+  @include respond-to('md') {
+    object-position: 92% center;
+  }
+}
 .heroShade {
   position: absolute;
   inset: 0;
