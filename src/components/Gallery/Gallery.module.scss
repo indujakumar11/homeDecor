@@ -34,23 +34,129 @@
   min-height: 100vh;
 }
 
+// Search box above the category tabs, in the tabs' dark-and-gold style,
+// spanning the page's content width (the same width as the project grid).
+.searchBar {
+  position: relative;
+  width: 100%;
+  margin: 0 auto 1.5rem;
+
+  @include respond-to('md') {
+    margin-bottom: 1.1rem;
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: var(--color-gold-light);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.8rem 2.75rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--color-cream);
+  background: rgba(18, 18, 18, 0.6);
+  border: 1px solid rgba(181, 138, 60, 0.3);
+  border-radius: 2px;
+  outline: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  appearance: none;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  // The custom clear button replaces the browser's own.
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  &:hover {
+    border-color: rgba(181, 138, 60, 0.5);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-gold-light);
+    background: rgba(24, 20, 14, 0.85);
+  }
+
+  // Phones: 16px so iOS doesn't zoom in when the box is tapped.
+  @include respond-to('md') {
+    font-size: 1rem;
+  }
+}
+
+.searchClear {
+  @include button-reset;
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-gold-light);
+  }
+}
+
+.searchReset {
+  @include button-reset;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+  border-bottom: 1px solid rgba(212, 175, 99, 0.5);
+  padding-bottom: 2px;
+  cursor: pointer;
+}
+
+// The category buttons span the same width as the search box above: on wide
+// screens they share one row, growing to fill it; on tablets and phones they
+// form an even grid (four, then two, per row).
 .filterTabsWrapper {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-bottom: 3.5rem;
-  flex-wrap: wrap;
+
+  @include respond-to('xl') {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
 
   @include respond-to('md') {
     gap: 0.4rem;
     margin-bottom: 2rem;
+  }
+
+  @include respond-to('sm') {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 .filterTab {
   @include button-reset;
   position: relative;
+  flex: 1 1 auto;
+  text-align: center;
+  line-height: 1.35;
   padding: 0.65rem 1.35rem;
   font-family: var(--font-display);
   font-size: 0.76rem;

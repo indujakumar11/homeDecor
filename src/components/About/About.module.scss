@@ -40,11 +40,17 @@
   // Keep the sculpted face and the craftsman in view on narrower screens.
   object-position: 72% center;
 
-  // Slightly closer in on phones. `scale`, not `transform`: the entrance
-  // animation owns `transform`.
+  // Slightly closer in on phones (12%, centred on the sculpture at 72%),
+  // done by sizing the image up rather than scaling it: the entrance
+  // animation scales this image, and a CSS scale here made the photo jump
+  // when that animation finished.
   @include respond-to('md') {
-    scale: 1.12;
-    transform-origin: 72% 50%;
+    position: relative;
+    left: -8.64%; // 12% x 72%
+    top: -6%; // 12% x 50%
+    width: 112%;
+    height: 112%;
+    max-width: none;
   }
 }
 

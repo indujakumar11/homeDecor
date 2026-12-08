@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect, useId } from 'react';
-import { ArrowRight, MapPin, Eye, X, Calendar, Loader2 } from 'lucide-react';
+import { ArrowRight, MapPin, Eye, X, Calendar, Loader2, Search } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap, getLenis } from '../../lib/smoothScroll';
 import { lockScroll, unlockScroll } from '../../lib/scrollLock';
@@ -69,6 +69,7 @@ const needsMorePixels = (img) => {
 
 const Gallery = ({ onOpenConsultation }) => {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeProject, setActiveProject] = useState(null);
   const [images, setImages] = useState([]);
   const [categoryNames, setCategoryNames] = useState([]);
@@ -203,9 +204,18 @@ const Gallery = ({ onOpenConsultation }) => {
     year: img.year,
   })), [images]);
 
-  const filteredProjects = activeCategory === 'All'
-    ? projectsData
-    : projectsData.filter((p) => p.category === activeCategory);
+  // Category tab first, then the search box: every word typed must appear in
+  // the project's title, category, location, scope or description.
+  const searchWords = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filteredProjects = projectsData.filter((p) => {
+    if (activeCategory !== 'All' && p.category !== activeCategory) return false;
+    if (searchWords.length === 0) return true;
+    const text = [p.title, p.category, p.location, p.scope, p.description]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return searchWords.every((word) => text.includes(word));
+  });
 
   // Reveal on first mount, and re-run as a filter transition whenever the category changes
   useGSAP(() => {
@@ -309,6 +319,29 @@ const Gallery = ({ onOpenConsultation }) => {
           <>
             {/* Category filter — toggle buttons (one grid of results, filtered;
                 not separate tab panels), the selected one marked aria-pressed. */}
+            <div className={styles.searchBar} role="search">
+              <Search size={17} className={styles.searchIcon} aria-hidden="true" />
+              <input
+                type="search"
+                className={styles.searchInput}
+                placeholder="Search projects"
+                aria-label="Search projects"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Escape') setSearchQuery(''); }}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className={styles.searchClear}
+                  aria-label="Clear search"
+                  onClick={() => setSearchQuery('')}
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+
             <div className={styles.filterTabsWrapper} role="group" aria-label="Filter projects by category">
               {CATEGORY_TABS.map((cat) => (
                 <button
@@ -325,8 +358,17 @@ const Gallery = ({ onOpenConsultation }) => {
             </div>
 
             {filteredProjects.length === 0 ? (
-              <div className={styles.stateMessage}>
-                <p>No decor available.</p>
+              <div className={styles.stateMessage} role="status">
+                {searchWords.length > 0 ? (
+                  <>
+                    <p>No projects match “{searchQuery.trim()}”.</p>
+                    <button type="button" className={styles.searchReset} onClick={() => setSearchQuery('')}>
+                      Clear search
+                    </button>
+                  </>
+                ) : (
+                  <p>No decor available.</p>
+                )}
               </div>
             ) : (
               <div ref={gridRef} className={styles.galleryGrid}>
