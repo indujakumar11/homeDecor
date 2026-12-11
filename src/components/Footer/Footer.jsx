@@ -62,7 +62,7 @@ const Footer = ({ onOpenConsultation }) => {
             <div className={styles.socialRow}>
               {/* Instagram */}
               <a 
-                href="https://www.instagram.com/black_shades_homedecors/"
+                href="https://www.instagram.com/black_shades_home_decors/"
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className={styles.socialBtn}
